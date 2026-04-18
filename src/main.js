@@ -11,7 +11,8 @@ const screens = {
   bookPuzzle: document.getElementById('screen-puzzle-l1'),
   dragPuzzle: document.getElementById('screen-drag-puzzle'),
   stats: document.getElementById('screen-stats'),
-  winL1: document.getElementById('screen-win-l1')
+  winL1: document.getElementById('screen-win-l1'),
+  winL2: document.getElementById('screen-win-l2')
 };
 
 const modalRegister = document.getElementById('modal-register');
@@ -55,6 +56,11 @@ const book2 = document.getElementById('book-2');
 const modalBookInfo = document.getElementById('modal-book-info');
 const btnCloseBookInfo = document.getElementById('btn-close-book-info');
 
+const modalBook2Img = document.getElementById('modal-book2-img');
+const btnCloseBook2Img = document.getElementById('btn-close-book2-img');
+const modalBook2Info = document.getElementById('modal-book2-info');
+const btnCloseBook2Info = document.getElementById('btn-close-book2-info');
+
 // Elementos de la Escena Narrativa
 const slidingCard = document.getElementById('sliding-card');
 const speechBubble = document.getElementById('speech-bubble');
@@ -66,7 +72,8 @@ const letterOverlay = document.getElementById('letter-overlay');
 const btnBackToLibrary = document.getElementById('btn-back-to-library');
 
 let currentPlayerName = "";
-let isBook1Completed = false; // Estado del progreso
+let isBook1Completed = false;
+let isBook2Completed = false; // Estado del progreso Libro 2
 
 // --- NAVEGACIÓN ---
 function showScreen(screenKey) {
@@ -210,6 +217,13 @@ if (btnCloseBookInfo) {
   });
 }
 
+// Cerrar modal imagen Libro 2
+if (btnCloseBook2Img) {
+  btnCloseBook2Img.addEventListener('click', () => {
+    modalBook2Img.classList.remove('active');
+  });
+}
+
 btnTriggerKeypad.addEventListener('click', (e) => {
   e.stopPropagation(); // No propagar al contenedor padre (que abre el puzzle de arrastre)
   if(modalKeypadL1) modalKeypadL1.classList.add('active');
@@ -236,6 +250,12 @@ window.addEventListener('click', (e) => {
   }
   if (e.target === modalBookInfo) {
     modalBookInfo.classList.remove('active');
+  }
+  if (e.target === modalBook2Info) {
+    modalBook2Info.classList.remove('active');
+  }
+  if (e.target === modalBook2Img) {
+    modalBook2Img.classList.remove('active');
   }
 });
 
@@ -269,7 +289,11 @@ btnWinStart.addEventListener('click', () => {
     book2.classList.add('active-book');
     // Hacerlo interactivo
     book2.addEventListener('click', () => {
-      alert("¡Libro 2 desbloqueado! Pronto estará disponible este nuevo desafío.");
+      if (isBook2Completed) {
+        if (modalBook2Info) modalBook2Info.classList.add('active');
+      } else {
+        if (modalBook2Img) modalBook2Img.classList.add('active');
+      }
     });
   }
 
@@ -521,5 +545,109 @@ function renderLeaderboard() {
       <td>${score.formattedTime}</td>
     `;
     leaderboardBody.appendChild(tr);
+  });
+}
+
+// --- LÓGICA PUZZLE SECUENCIAL LIBRO 2 ---
+const seqBubbles = document.querySelectorAll('.seq-bubble');
+const keyBtnWrapper = document.getElementById('key-btn-wrapper');
+
+if (seqBubbles.length > 0) {
+  seqBubbles.forEach(bubble => {
+    bubble.addEventListener('click', () => {
+      const currentSeq = parseInt(bubble.getAttribute('data-bubble-seq'));
+      
+      // Solo actuar si la burbuja actual ya está visible
+      if (!bubble.classList.contains('seq-hidden')) {
+        const nextSeq = currentSeq + 1;
+        
+        if (nextSeq <= 8) {
+          // Desbloquear siguiente burbuja
+          const nextBubble = document.querySelector(`.seq-bubble[data-bubble-seq="${nextSeq}"]`);
+          if (nextBubble && nextBubble.classList.contains('seq-hidden')) {
+            nextBubble.classList.remove('seq-hidden');
+            nextBubble.classList.add('unlocked');
+          }
+        } else if (currentSeq === 8) {
+          // Desbloquear la llave
+          if (keyBtnWrapper && keyBtnWrapper.classList.contains('seq-hidden')) {
+            keyBtnWrapper.classList.remove('seq-hidden');
+            keyBtnWrapper.classList.add('unlocked');
+            // Hacer la llave parpadear un poco para que destaque
+            keyBtnWrapper.style.animation = "pop-in 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards, blink-glow 2s infinite";
+          }
+        }
+      }
+    });
+  });
+}
+
+// --- LÓGICA MODAL CONTRASEÑA LIBRO 2 ---
+const btnFinalKey = document.getElementById('btn-final-key');
+const modalPasswordL2 = document.getElementById('modal-password-l2');
+const btnClosePasswordL2 = document.getElementById('btn-close-password-l2');
+const btnSubmitPasswordL2 = document.getElementById('btn-submit-password-l2');
+const inputPasswordL2 = document.getElementById('input-password-l2');
+const errorPasswordL2 = document.getElementById('error-password-l2');
+
+if (btnFinalKey) {
+  btnFinalKey.addEventListener('click', () => {
+    modalPasswordL2.classList.add('active');
+    inputPasswordL2.value = '';
+    errorPasswordL2.style.opacity = '0';
+    inputPasswordL2.focus();
+  });
+}
+
+if (btnClosePasswordL2) {
+  btnClosePasswordL2.addEventListener('click', () => {
+    modalPasswordL2.classList.remove('active');
+  });
+}
+
+// Permitir usar Enter para enviar
+if (inputPasswordL2) {
+  inputPasswordL2.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+      btnSubmitPasswordL2.click();
+    }
+  });
+}
+
+if (btnSubmitPasswordL2) {
+  btnSubmitPasswordL2.addEventListener('click', () => {
+    const password = inputPasswordL2.value.trim();
+    
+    if (password === '') {
+      errorPasswordL2.textContent = "La contraseña no puede estar vacía";
+      errorPasswordL2.style.opacity = '1';
+    } else if (password === 'NADA') {
+      // ¡Contraseña Correcta! (Estricta en Mayúsculas)
+      modalPasswordL2.classList.remove('active');
+      if (modalBook2Img) modalBook2Img.classList.remove('active');
+      showScreen('winL2');
+    } else {
+      errorPasswordL2.textContent = "Contraseña incorrecta (recuerda las mayúsculas)";
+      errorPasswordL2.style.opacity = '1';
+    }
+  });
+}
+
+// Botón de continuar en la pantalla de victoria del Libro 2
+const btnWinStartL2 = document.getElementById('btn-win-start-l2');
+if (btnWinStartL2) {
+  btnWinStartL2.addEventListener('click', () => {
+    isBook2Completed = true; // Marcar como completado
+    if (book2) {
+      book2.src = 'https://img.genially.com/673a19f17f2a360015238652/09b56558-dc87-4290-a47c-43f9a3d943a9.png';
+      book2.classList.remove('locked-book');
+    }
+    showScreen('books');
+  });
+}
+
+if (btnCloseBook2Info) {
+  btnCloseBook2Info.addEventListener('click', () => {
+    modalBook2Info.classList.remove('active');
   });
 }
