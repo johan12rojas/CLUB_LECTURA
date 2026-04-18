@@ -56,6 +56,7 @@ const book2 = document.getElementById('book-2');
 const modalBookInfo = document.getElementById('modal-book-info');
 const btnCloseBookInfo = document.getElementById('btn-close-book-info');
 
+// Elementos Modal Libro 2
 const modalBook2Img = document.getElementById('modal-book2-img');
 const btnCloseBook2Img = document.getElementById('btn-close-book2-img');
 const modalBook2Info = document.getElementById('modal-book2-info');
@@ -622,12 +623,12 @@ if (btnSubmitPasswordL2) {
       errorPasswordL2.textContent = "La contraseña no puede estar vacía";
       errorPasswordL2.style.opacity = '1';
     } else if (password === 'NADA') {
-      // ¡Contraseña Correcta! (Estricta en Mayúsculas)
+      // ¡Contraseña Correcta!
       modalPasswordL2.classList.remove('active');
-      if (modalBook2Img) modalBook2Img.classList.remove('active');
+      modalBook2Img.classList.remove('active');
       showScreen('winL2');
     } else {
-      errorPasswordL2.textContent = "Contraseña incorrecta (recuerda las mayúsculas)";
+      errorPasswordL2.textContent = "Contraseña incorrecta";
       errorPasswordL2.style.opacity = '1';
     }
   });
