@@ -10,7 +10,8 @@ const screens = {
   books: document.getElementById('screen-books'),
   bookPuzzle: document.getElementById('screen-puzzle-l1'),
   dragPuzzle: document.getElementById('screen-drag-puzzle'),
-  stats: document.getElementById('screen-stats')
+  stats: document.getElementById('screen-stats'),
+  winL1: document.getElementById('screen-win-l1')
 };
 
 const modalRegister = document.getElementById('modal-register');
@@ -46,6 +47,14 @@ const btnBackToWordsearch = document.getElementById('btn-back-to-wordsearch');
 const alphabetBank = document.getElementById('alphabet-bank');
 const placedLettersContainer = document.getElementById('placed-letters-container');
 
+// Elementos Pantalla Victoria L1
+const btnWinStart = document.getElementById('btn-win-start');
+const book2 = document.getElementById('book-2');
+
+// Elementos Modal Detalles Libro
+const modalBookInfo = document.getElementById('modal-book-info');
+const btnCloseBookInfo = document.getElementById('btn-close-book-info');
+
 // Elementos de la Escena Narrativa
 const slidingCard = document.getElementById('sliding-card');
 const speechBubble = document.getElementById('speech-bubble');
@@ -57,6 +66,7 @@ const letterOverlay = document.getElementById('letter-overlay');
 const btnBackToLibrary = document.getElementById('btn-back-to-library');
 
 let currentPlayerName = "";
+let isBook1Completed = false; // Estado del progreso
 
 // --- NAVEGACIÓN ---
 function showScreen(screenKey) {
@@ -183,9 +193,22 @@ bookTarget.addEventListener('click', () => {
 
 // --- EVENTOS PANTALLA LIBRO 1 (PUZZLE) ---
 book1.addEventListener('click', () => {
-  showScreen('bookPuzzle');
-  renderWordSearchL1();
+  if (isBook1Completed) {
+    // Si ya se completó, mostrar información detallada
+    if (modalBookInfo) modalBookInfo.classList.add('active');
+  } else {
+    // Si no, abrir el puzzle
+    showScreen('bookPuzzle');
+    renderWordSearchL1();
+  }
 });
+
+// Cerrar modal de información
+if (btnCloseBookInfo) {
+  btnCloseBookInfo.addEventListener('click', () => {
+    modalBookInfo.classList.remove('active');
+  });
+}
 
 btnTriggerKeypad.addEventListener('click', (e) => {
   e.stopPropagation(); // No propagar al contenedor padre (que abre el puzzle de arrastre)
@@ -211,16 +234,47 @@ window.addEventListener('click', (e) => {
   if (e.target === modalKeypadL1) {
     modalKeypadL1.classList.remove('active');
   }
+  if (e.target === modalBookInfo) {
+    modalBookInfo.classList.remove('active');
+  }
 });
 
 btnConfirmCodeL1.addEventListener('click', () => {
   const code = inputCodeL1.value.trim();
-  if (code === "4225030") { // NUEVO CÓDIGO
-    alert("¡Código Correcto! El misterio se resuelve...");
+  if (code === "4225030") {
     if(modalKeypadL1) modalKeypadL1.classList.remove('active');
+    triggerWinSequenceL1();
   } else {
     alert("Código incorrecto. Sigue buscando...");
   }
+});
+
+function triggerWinSequenceL1() {
+  showScreen('winL1');
+  // Aquí se podrían añadir sonidos o efectos adicionales
+}
+
+// Evento de regreso desde la victoria
+btnWinStart.addEventListener('click', () => {
+  // 1. Marcar como completado
+  isBook1Completed = true;
+  
+  // 2. Cambiar visual del Libro 1 a su versión con color
+  book1.src = "./IMG/LL1.png";
+  book1.classList.remove('active-book'); // Ya no necesita el pulso de "pendiente"
+  
+  // 3. Desbloquear Libro 2
+  if (book2) {
+    book2.classList.remove('locked-book');
+    book2.classList.add('active-book');
+    // Hacerlo interactivo
+    book2.addEventListener('click', () => {
+      alert("¡Libro 2 desbloqueado! Pronto estará disponible este nuevo desafío.");
+    });
+  }
+
+  // 4. Volver a la galería
+  showScreen('books');
 });
 
 

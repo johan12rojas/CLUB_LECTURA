@@ -227,6 +227,47 @@
     </div>
   </section>
 
+  <!-- PANTALLA 8: Victoria Libro 1 -->
+  <section id="screen-win-l1" class="screen win-screen-style" style="background-image: url('./IMG/win.png');">
+    <div class="win-container">
+      <!-- Capa mágica animada -->
+      <img src="./IMG/magic.png" alt="Magic" class="magic-anim" />
+      
+      <!-- Libro que gira y se revela -->
+      <div class="book-reveal-wrapper">
+        <img src="./IMG/cienanos.png" alt="Cien Años de Soledad" class="book-revealed" />
+      </div>
+
+      <!-- Botón Start para volver -->
+      <button id="btn-win-start" class="win-start-btn">
+        <img src="./IMG/start.png" alt="Siguiente" />
+      </button>
+    </div>
+  </section>
+
+  <!-- MODAL: Detalles del Libro -->
+  <div id="modal-book-info" class="modal">
+    <div class="book-info-card glass-modal">
+      <button id="btn-close-book-info" class="close-modal-btn">&times;</button>
+      
+      <div class="book-info-content">
+        <div class="book-info-left">
+          <div class="author-image-container">
+            <img src="./IMG/gabo.png" alt="Gabriel García Márquez" class="author-img" />
+          </div>
+        </div>
+        
+        <div class="book-info-right">
+          <h2 class="book-title-info">Cien años de soledad</h2>
+          <h3 class="book-author-info">Gabriel García Márquez <br> 1967 (Colombia)</h3>
+          <div class="book-text-info">
+            <p>Esta novela del escritor colombiano es un clásico del r<span class="highlight-yellow">E</span>alismo  mágico. Cuenta la historia de la familia Buendía a lo largo de varias generaciones en el pueblo imaginario de Macondo. Es una obra compleja, llena de símbolos, y los personajes viven hechos extraordinarios como si fueran normales. El libro explora el amor, la guerra y la <span class="highlight-yellow">S</span>oledad.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script type="module" src="./src/main.js"></script>
 </body>
 </html>

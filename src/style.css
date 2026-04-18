@@ -90,7 +90,7 @@ body {
 /* Specific styling and positioning for start screen buttons */
 #screen-start .btn-group {
   position: absolute;
-  bottom: 8%; /* Más abajo */
+  bottom: 8%; /* MÃ¡s abajo */
   left: 50%;
   transform: translateX(-50%); /* Centrado perfectamente abajo */
   gap: 2rem;
@@ -264,7 +264,7 @@ input[type="text"]:focus {
   z-index: 5;
 }
 
-/* ANIMACIÓN: Flotar */
+/* ANIMACIÃ“N: Flotar */
 @keyframes float-img {
   0% { transform: translateY(0px) }
   50% { transform: translateY(-15px) }
@@ -276,7 +276,7 @@ input[type="text"]:focus {
   position: absolute;
   bottom: 15%;
   right: 15%;
-  width: 250px; /* Más grande de nuevo */
+  width: 250px; /* MÃ¡s grande de nuevo */
   animation: float-img 2.5s ease-in-out infinite;
   filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5));
   cursor: pointer;
@@ -284,7 +284,7 @@ input[type="text"]:focus {
 }
 
 .arrow-img:hover {
-  scale: 0.9; /* Ilusión de pulsarlo */
+  scale: 0.9; /* IlusiÃ³n de pulsarlo */
 }
 
 @keyframes fade-book {
@@ -327,11 +327,11 @@ input[type="text"]:focus {
 }
 
 .book-img {
-  width: 368px; /* 5% más grande que 350px */
+  width: 368px; /* 5% mÃ¡s grande que 350px */
   display: block;
 }
 
-/* Interrogaciones Amarillas Estilo Cómic */
+/* Interrogaciones Amarillas Estilo CÃ³mic */
 @keyframes pulse-opacity {
   0% { opacity: 0; }
   50% { opacity: 1; }
@@ -343,7 +343,7 @@ input[type="text"]:focus {
   color: #FFE600;
   font-family: 'Arial Black', Impact, sans-serif; /* Gruesas como en la imagen */
   font-weight: 900;
-  font-size: 6rem; /* Mucho más grandes */
+  font-size: 6rem; /* Mucho mÃ¡s grandes */
   pointer-events: none;
 }
 
@@ -357,7 +357,7 @@ input[type="text"]:focus {
 .q-mark-2 {
   top: -160px;
   left: 170px;
-  transform: rotate(5deg) scale(1.2); /* Un poco más alto y centrado */
+  transform: rotate(5deg) scale(1.2); /* Un poco mÃ¡s alto y centrado */
   animation: pulse-opacity 2s ease-in-out infinite 0.6s; 
 }
 
@@ -402,7 +402,7 @@ input[type="text"]:focus {
 }
 
 .text-panel::before {
-  content: '\201C'; /* Comilla tipográfica de apertura */
+  content: '\201C'; /* Comilla tipogrÃ¡fica de apertura */
   position: absolute;
   top: -10px;
   left: 20px;
@@ -477,7 +477,7 @@ input[type="text"]:focus {
 /* Tooltip sobre la carta */
 .card-tooltip {
   position: absolute;
-  top: -55px; /* Más arriba para evitar colisión */
+  top: -55px; /* MÃ¡s arriba para evitar colisiÃ³n */
   left: 50%;
   transform: translateX(-50%);
   background: var(--gold-accent);
@@ -510,11 +510,11 @@ input[type="text"]:focus {
   transform: translateX(-50%) translateY(-10px);
 }
 
-/* Cuadro de diálogo del protagonista */
+/* Cuadro de diÃ¡logo del protagonista */
 .speech-bubble {
   position: absolute;
-  bottom: 18%; /* Un poco más abajo */
-  left: 32%; /* Un poco más a la derecha para no tapar la carta */
+  bottom: 18%; /* Un poco mÃ¡s abajo */
+  left: 32%; /* Un poco mÃ¡s a la derecha para no tapar la carta */
   background: #fff;
   color: #000;
   padding: 1rem 2rem;
@@ -524,7 +524,7 @@ input[type="text"]:focus {
   border-bottom-left-radius: 0; /* Cola del bocadillo tipica */
   opacity: 0;
   transform: scale(0.5);
-  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Rebote juguetón */
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Rebote juguetÃ³n */
   z-index: 20;
   box-shadow: 0 5px 15px rgba(0,0,0,0.5);
 }
@@ -542,7 +542,7 @@ input[type="text"]:focus {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background-color: #8c5d41; /* Marrón claro */
+  background-color: #8c5d41; /* MarrÃ³n claro */
   z-index: 100;
 }
 
@@ -558,9 +558,9 @@ input[type="text"]:focus {
 
 .open-card-title {
   position: absolute;
-  top: 15%; /* Fija su posición arriba del todo */
+  top: 15%; /* Fija su posiciÃ³n arriba del todo */
   left: 50%;
-  font-family: 'Courier New', Courier, monospace; /* Rústico/Periódico */
+  font-family: 'Courier New', Courier, monospace; /* RÃºstico/PeriÃ³dico */
   font-size: 2rem;
   font-weight: bold;
   color: #1a1a1a;
@@ -588,7 +588,7 @@ input[type="text"]:focus {
 
 .envelope-img {
   position: absolute;
-  top: 45%; /* un poco más arriba del centro */
+  top: 45%; /* un poco mÃ¡s arriba del centro */
   left: 50%;
   transform: translate(-50%, -50%);
   width: 550px;
@@ -599,7 +599,7 @@ input[type="text"]:focus {
 }
 
 .envelope-img.opened {
-  transform: translate(-50%, -80%); /* Sube más arriba */
+  transform: translate(-50%, -80%); /* Sube mÃ¡s arriba */
   cursor: default;
 }
 
@@ -624,7 +624,7 @@ input[type="text"]:focus {
   align-items: center;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.4s ease; /* Más rápido */
+  transition: opacity 0.4s ease; /* MÃ¡s rÃ¡pido */
   z-index: 50;
 }
 
@@ -681,11 +681,11 @@ input[type="text"]:focus {
   background: #fdfaf0;
   color: #2b2b2b;
   font-family: 'Courier New', Courier, monospace;
-  padding: 2rem 2.5rem; /* Más compacto */
+  padding: 2rem 2.5rem; /* MÃ¡s compacto */
   width: 70%;
-  max-width: 550px; /* Más pequeño */
+  max-width: 550px; /* MÃ¡s pequeÃ±o */
   text-align: center;
-  font-size: 1rem; /* Más pequeño */
+  font-size: 1rem; /* MÃ¡s pequeÃ±o */
   line-height: 1.6;
   border: 1px solid #c9bca0;
   box-shadow: 0 15px 35px rgba(0,0,0,0.6);
@@ -721,7 +721,7 @@ input[type="text"]:focus {
 
 .continuar-img-btn {
   margin-top: 2rem;
-  width: 120px; /* Reducida su tamaño drásticamente  */
+  width: 120px; /* Reducida su tamaÃ±o drÃ¡sticamente  */
   cursor: pointer;
   transition: scale 0.15s ease, filter 0.2s ease;
   filter: drop-shadow(0 5px 10px rgba(0,0,0,0.5));
@@ -782,7 +782,7 @@ input[type="text"]:focus {
   pointer-events: none; /* No clickable */
 }
 
-/* PANTALLA ESTADÍSTICAS */
+/* PANTALLA ESTADÃSTICAS */
 #screen-stats {
   background-color: #1a120b;
   background-image: 
@@ -874,14 +874,14 @@ td {
 /* PANTALLA EXCLUSIVA: SOPA DE LETRAS (L1)  */
 /* ========================================= */
 .puzzle-screen-style {
-  background-color: #8B5E3C !important; /* Marrón cálido y vivo */
+  background-color: #8B5E3C !important; /* MarrÃ³n cÃ¡lido y vivo */
   display: flex;
   flex-direction: column;
 }
 
 #screen-puzzle-l1.active {
   display: flex !important;
-  z-index: 100; /* Asegurar que esté por encima de todo */
+  z-index: 100; /* Asegurar que estÃ© por encima de todo */
 }
 
 .puzzle-wrapper {
@@ -897,11 +897,11 @@ td {
   background-image: url("https://img.genially.com/5f4d04bc24f8aa6ccbd06c83/88503463-9134-45ae-b937-a6bee486bd00.png");
   background-size: cover;
   background-position: center;
-  opacity: 0.5; /* Mucho menos visible para que el marrón cálido domine */
+  opacity: 0.5; /* Mucho menos visible para que el marrÃ³n cÃ¡lido domine */
   z-index: 1;
   pointer-events: none;
   border: 20px solid rgba(0,0,0,0.1);
-  filter: saturate(1.3) sepia(0.15); /* Más cálido */
+  filter: saturate(1.3) sepia(0.15); /* MÃ¡s cÃ¡lido */
 }
 
 .puzzle-content-area {
@@ -933,7 +933,7 @@ td {
   background: white;
   color: #2b2b2b;
   padding: 1.5rem 2.8rem;
-  border-radius: 60px; /* Forma elíptica */
+  border-radius: 60px; /* Forma elÃ­ptica */
   font-size: 1.4rem;
   font-family: 'Outfit', sans-serif;
   box-shadow: 0 10px 25px rgba(0,0,0,0.1);
@@ -1063,7 +1063,7 @@ td {
   text-shadow: 0 0 10px rgba(255,255,255,0.8);
 }
 
-/* MODAL DE CONTRASEÑA */
+/* MODAL DE CONTRASEÃ‘A */
 .puzzle-overlay-modal {
   position: absolute;
   top: 0; left: 0; width: 100%; height: 100%;
@@ -1080,7 +1080,7 @@ td {
 }
 
 .keypad-box {
-  background: #8c5d41; /* Marrón rústico */
+  background: #8c5d41; /* MarrÃ³n rÃºstico */
   border: 3px solid rgba(255, 255, 255, 0.9);
   border-radius: 25px;
   padding: 4rem;
@@ -1292,7 +1292,7 @@ td {
   height: 0; /* No ocupa espacio en el flujo */
 }
 
-/* Overlay de Revelación */
+/* Overlay de RevelaciÃ³n */
 .code-reveal-overlay {
   position: fixed;
   top: 0; left: 0; right: 0; bottom: 0;
@@ -1323,7 +1323,206 @@ td {
 .hidden { display: none !important; }
 
 /* Mejora de Iconos SVG */
-.puzzle-icon-btn svg, .key-status-icon svg {
-  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+
+/* ========================================= */
+/* PANTALLA 8: VICTORIA LIBRO 1 (win.png)     */
+/* ========================================= */
+.win-screen-style {
+  background-size: cover;
+  background-position: center;
+}
+
+.win-container {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+/* Capa mágica animada */
+@keyframes magic-mystic {
+  0% { transform: scale(0.8) rotate(0deg); opacity: 0.4; }
+  50% { transform: scale(1.1) rotate(180deg); opacity: 0.9; }
+  100% { transform: scale(0.8) rotate(360deg); opacity: 0.4; }
+}
+
+.magic-anim {
+  position: absolute;
+  width: 70vw;
+  max-width: 900px;
+  object-fit: contain;
+  pointer-events: none;
+  animation: magic-mystic 15s linear infinite;
+  z-index: 5;
+}
+
+/* Libro que se revela épicamente */
+@keyframes book-spin-reveal {
+  0% { transform: scale(0) rotate(-720deg) translateY(100px); opacity: 0; }
+  60% { transform: scale(1.1) rotate(10deg) translateY(-20px); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg) translateY(0); opacity: 1; }
+}
+
+.book-reveal-wrapper {
+  position: relative;
+  z-index: 20;
+}
+
+.book-revealed {
+  width: 440px;
+  filter: drop-shadow(0 0 50px rgba(255, 220, 0, 0.7));
+  animation: book-spin-reveal 2.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+/* Si la pantalla no está activa, cancelar animación y ocultar para que reinicie limpio al ganar */
+.screen:not(.active) .book-revealed {
+  animation: none !important;
+  opacity: 0;
+}
+
+/* Botón Start (Siguiente) Flotante */
+@keyframes start-float-btn {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-15px); }
+  100% { transform: translateY(0); }
+}
+
+.win-start-btn {
+  position: absolute;
+  bottom: 8%;
+  right: 8%;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  z-index: 50;
+  animation: start-float-btn 3s ease-in-out infinite;
+}
+
+.win-start-btn img {
+  width: 250px;
+  filter: drop-shadow(0 8px 15px rgba(0,0,0,0.6));
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.3s;
+}
+
+.win-start-btn:hover img {
+  transform: scale(1.15);
+  filter: brightness(1.3) drop-shadow(0 0 25px rgba(255, 230, 0, 0.6));
+}
+
+/* ========================================= */
+/* MODAL: DETALLES DEL LIBRO (Estilo Gabo)     */
+/* ========================================= */
+.book-info-card {
+  background: white;
+  width: 90%;
+  max-width: 800px;
+  padding: 35px;
+  border-radius: 12px;
+  position: relative;
+  color: #333;
+  box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+.book-info-content {
+  display: flex;
+  gap: 35px;
+  align-items: flex-start;
+}
+
+.author-image-container {
+  position: relative;
+  flex-shrink: 0;
+  background-color: #00bcd4; /* Fondo azul de la imagen */
+  border-radius: 12px;
+  line-height: 0;
+}
+
+.author-img {
+  width: 310px;
+  height: 380px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+
+
+.book-info-right {
+  flex-grow: 1;
+  text-align: left;
+}
+
+.book-title-info {
+  font-size: 2.4rem;
+  margin-bottom: 10px;
+  color: #1a1a1a;
+  font-family: var(--font-main);
+  font-weight: 700;
+}
+
+.book-author-info {
+  font-size: 1.4rem;
+  color: #8d6e63;
+  margin-bottom: 25px;
+  line-height: 1.3;
+  font-weight: 500;
+}
+
+.book-text-info p {
+  font-size: 1.15rem;
+  line-height: 1.7;
+  color: #444;
+  font-weight: 300;
+}
+
+.highlight-yellow {
+  background-color: #FFEB3B;
+  padding: 0 4px;
+  border-radius: 3px;
+  font-weight: bold;
+  color: #000;
+}
+
+.close-modal-btn {
+  position: absolute;
+  top: -15px;
+  right: -15px;
+  width: 45px;
+  height: 45px;
+  background: #111;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  font-size: 1.8rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+  transition: transform 0.2s, background 0.2s;
+}
+
+.close-modal-btn:hover {
+  transform: scale(1.1);
+  background: #333;
+}
+
+/* Responsivo para el modal */
+@media (max-width: 768px) {
+  .book-info-content {
+    flex-direction: column;
+    text-align: center;
+  }
+  .book-info-right {
+    text-align: center;
+  }
+  .author-img {
+    width: 200px;
+    height: 200px;
+  }
 }
 
