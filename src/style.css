@@ -1144,13 +1144,23 @@ td {
 
 .keypad-input-row input {
   flex: 1;
-  background: none;
-  border: none;
-  color: #fff;
+  background: transparent !important;
+  border: none !important;
+  color: #fff !important;
   padding: 1rem;
   font-size: 1.3rem;
   outline: none;
   font-family: 'Outfit', sans-serif;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+
+.keypad-input-row input:-webkit-autofill,
+.keypad-input-row input:-webkit-autofill:hover, 
+.keypad-input-row input:-webkit-autofill:focus, 
+.keypad-input-row input:-webkit-autofill:active {
+  transition: background-color 5000s ease-in-out 0s;
+  -webkit-text-fill-color: #fff !important;
 }
 
 .keypad-input-row button {
@@ -1585,6 +1595,26 @@ td {
 .seq-bubble:hover .bubble-tooltip {
   opacity: 1;
   transform: translateX(-50%) translateY(5px);
+}
+
+/* Excepciones para burbujas que están muy abajo en la pantalla (azul y rosa) */
+.seq-bubble[data-bubble-seq="2"] .bubble-tooltip,
+.seq-bubble[data-bubble-seq="4"] .bubble-tooltip {
+  top: auto;
+  bottom: 110%;
+}
+
+.seq-bubble[data-bubble-seq="2"] .bubble-tooltip::after,
+.seq-bubble[data-bubble-seq="4"] .bubble-tooltip::after {
+  top: 100%;
+  bottom: auto;
+  border-width: 8px;
+  border-color: #fff transparent transparent transparent;
+}
+
+.seq-bubble[data-bubble-seq="2"]:hover .bubble-tooltip,
+.seq-bubble[data-bubble-seq="4"]:hover .bubble-tooltip {
+  transform: translateX(-50%) translateY(-5px);
 }
 
 /* Animación de entrada para las burbujas desbloqueadas */

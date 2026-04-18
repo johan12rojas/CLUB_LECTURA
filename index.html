@@ -319,12 +319,10 @@
     </div>
   </div>
 
-  <!-- MODAL: Imagen Libro 2 -->
-  <div id="modal-book2-img" class="modal">
-    <div class="glass-card flex-center column"
-      style="position:relative; max-width: 100%; padding: 20px; overflow: hidden; display: flex; justify-content: center; align-items: center;">
-      <button id="btn-close-book2-img" class="close-modal-btn"
-        style="position:absolute; top: 10px; right: 10px; z-index: 999999999;">&times;</button>
+  <!-- PANTALLA EXCLUSIVA: Imagen Libro 2 -->
+  <section id="screen-puzzle-l2" class="screen puzzle-screen-style" style="display: flex; justify-content: center; align-items: center;">
+    <button id="btn-close-book2-img" class="close-modal-btn"
+      style="position:absolute; top: 20px; right: 20px; z-index: 999999999;">&times;</button>
 
       <!-- CONTENIDO GENIALLY PEGADO -->
       <section id="zoom-wrapper-1c4782a1-a68b-4900-8251-2a3873019715"
@@ -333,7 +331,7 @@
           <div class="genially-view-slide-container" data-genially-unsafe-slide="false"
             data-cy="slide-1c4782a1-a68b-4900-8251-2a3873019715">
             <div id="1c4782a1-a68b-4900-8251-2a3873019715" class="genially-view-slide"
-              style="width: 1200px; height: 675px; background-color: rgb(216, 108, 58); visibility: visible; position: relative; overflow: hidden; flex: 0 0 auto; transform: scale(0.6);">
+              style="width: 1200px; height: 675px; background-color: rgb(216, 108, 58); visibility: visible; position: absolute; top: 50%; left: 50%; margin-top: -337.5px; margin-left: -600px; overflow: hidden; flex: 0 0 auto;">
               <div class="genially-view-slide-wrapper-transform">
                 <div
                   style="background-color: rgb(216, 108, 58); background-image: url(&quot;https://img.genially.com/5f4d04bc24f8aa6ccbd06c83/88503463-9134-45ae-b937-a6bee486bd00.png&quot;); background-position: 0.990356px -2.19501px; background-size: 1200px 675.429px; background-repeat: no-repeat; position: absolute; opacity: 0.7; height: 100%; width: 100%; max-width: initial;">
@@ -347,11 +345,15 @@
                     <div class="genially-view-svg-container">
                       <div class=" genially-view-cursor-pointer" data-genially-id="67ef84abfc82a5f10f587257"
                         tabindex="0" aria-label="Ir a la página siguiente" role="button" style="display: block;">
-                        <div id="03e6df73-0754-44eb-a42b-5624c9a0e890" data-genially-id="67ef84abfc82a5f10f587257"
-                          data-noddus-item-name="SVG" class="genially-view-item genially-view-svg"
-                          style="height: 133.847px; opacity: 1; display: flex; justify-content: center; align-items: center;">
-                            <img id="btn-final-key" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQIOVIv46NZyBLFajBEpI7l91oIGCdEReMhuDr2lH1KUQ&s" style="width: 80%; height: 80%; border-radius: 50%; box-shadow: 0 0 25px rgba(255,255,255,0.9); cursor: pointer; object-fit: cover;" alt="Candado">
-                        </div>
+                          <div id="03e6df73-0754-44eb-a42b-5624c9a0e890" data-genially-id="67ef84abfc82a5f10f587257"
+                            data-noddus-item-name="SVG" class="genially-view-item genially-view-svg"
+                            style="height: 133.847px; opacity: 1; display: flex; justify-content: center; align-items: center;">
+                              <button id="btn-final-key" class="key-circle-btn-legacy" style="position: static; width: 75px; height: 75px;">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#5d4037" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 45px; height: 45px;">
+                                  <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.778-7.778zm0 0L15.5 7.5m0 0l3 3m-3-3l-2.5-2.5" />
+                                </svg>
+                              </button>
+                          </div>
                       </div>
                     </div>
                   </div>
@@ -539,33 +541,24 @@
       </section>
       <!-- FIN CONTENIDO GENIALLY PEGADO -->
 
-    </div>
-  </div>
+  </section>
 
   <!-- MODAL: Contraseña Libro 2 -->
-  <div id="modal-password-l2" class="modal">
-    <div style="background: rgba(146, 107, 77, 0.95); border: 2px solid rgba(255, 255, 255, 0.6); border-radius: 12px; padding: 50px 40px; position: relative; max-width: 450px; width: 90%; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
-      <button id="btn-close-password-l2" style="position: absolute; top: 15px; right: 20px; background: transparent; color: white; font-size: 24px; border: none; cursor: pointer; transition: transform 0.2s;">&times;</button>
-      
-      <!-- Icono de candado en la parte superior central -->
-      <div style="position: absolute; top: -35px; left: 50%; transform: translateX(-50%); width: 70px; height: 70px; background: white; border-radius: 50%; display: flex; justify-content: center; align-items: center; box-shadow: 0 0 25px rgba(255,255,255,0.9);">
-        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQIOVIv46NZyBLFajBEpI7l91oIGCdEReMhuDr2lH1KUQ&s" style="width: 35px; height: 35px; border-radius: 50%; object-fit: cover;">
+  <div id="modal-password-l2" class="puzzle-overlay-modal">
+    <div class="keypad-box">
+      <button id="btn-close-password-l2" class="close-btn-keypad">&times;</button>
+      <div class="key-status-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.778-7.778zm0 0L15.5 7.5m0 0l3 3m-3-3l-2.5-2.5" />
+        </svg>
       </div>
-
-      <h2 style="color: white; font-size: 28px; font-weight: bold; margin-bottom: 30px; text-shadow: 1px 1px 2px rgba(0,0,0,0.5);">Escribe en mayúscula</h2>
-      
-      <div style="position: relative; width: 100%;">
-        <style>
-          #input-password-l2::placeholder { color: white; opacity: 0.8; }
-        </style>
-        <input type="text" id="input-password-l2" placeholder="Introduce la contraseña" autocomplete="off" 
-          style="width: 100%; padding: 15px 50px 15px 20px; background: transparent; border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 8px; color: white; font-size: 16px; outline: none; transition: border-color 0.3s;">
-        <button id="btn-submit-password-l2" 
-          style="position: absolute; right: 10px; top: 0; bottom: 0; margin: auto; display: flex; align-items: center; justify-content: center; background: transparent; border: none; color: white; font-size: 30px; font-weight: bold; cursor: pointer; transition: transform 0.2s; height: 100%;">
-          &rsaquo;
-        </button>
+      <h2>Escribe la contraseña (en mayúscula)</h2>
+      <div class="keypad-input-row">
+        <input type="text" id="input-password-l2" placeholder="Introduce la contraseña" autocomplete="off">
+        <button id="btn-submit-password-l2">&rsaquo;</button>
       </div>
-      <p id="error-password-l2" style="color: #ffcccc; margin-top: 15px; font-size: 14px; opacity: 0; transition: opacity 0.3s;">Contraseña incorrecta</p>
+      <p id="error-password-l2" style="color: #ffcccc; margin-top: 15px; font-size: 14px; opacity: 0; transition: opacity 0.3s; text-align: center;">Contraseña incorrecta</p>
     </div>
   </div>
 

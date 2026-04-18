@@ -12,7 +12,8 @@ const screens = {
   dragPuzzle: document.getElementById('screen-drag-puzzle'),
   stats: document.getElementById('screen-stats'),
   winL1: document.getElementById('screen-win-l1'),
-  winL2: document.getElementById('screen-win-l2')
+  winL2: document.getElementById('screen-win-l2'),
+  bookPuzzleL2: document.getElementById('screen-puzzle-l2')
 };
 
 const modalRegister = document.getElementById('modal-register');
@@ -57,7 +58,7 @@ const modalBookInfo = document.getElementById('modal-book-info');
 const btnCloseBookInfo = document.getElementById('btn-close-book-info');
 
 // Elementos Modal Libro 2
-const modalBook2Img = document.getElementById('modal-book2-img');
+const screenPuzzleL2 = document.getElementById('screen-puzzle-l2');
 const btnCloseBook2Img = document.getElementById('btn-close-book2-img');
 const modalBook2Info = document.getElementById('modal-book2-info');
 const btnCloseBook2Info = document.getElementById('btn-close-book2-info');
@@ -218,10 +219,10 @@ if (btnCloseBookInfo) {
   });
 }
 
-// Cerrar modal imagen Libro 2
+// Cerrar modal imagen Libro 2 (ahora pantalla)
 if (btnCloseBook2Img) {
   btnCloseBook2Img.addEventListener('click', () => {
-    modalBook2Img.classList.remove('active');
+    showScreen('books');
   });
 }
 
@@ -254,9 +255,6 @@ window.addEventListener('click', (e) => {
   }
   if (e.target === modalBook2Info) {
     modalBook2Info.classList.remove('active');
-  }
-  if (e.target === modalBook2Img) {
-    modalBook2Img.classList.remove('active');
   }
 });
 
@@ -293,7 +291,7 @@ btnWinStart.addEventListener('click', () => {
       if (isBook2Completed) {
         if (modalBook2Info) modalBook2Info.classList.add('active');
       } else {
-        if (modalBook2Img) modalBook2Img.classList.add('active');
+        if (screenPuzzleL2) showScreen('bookPuzzleL2');
       }
     });
   }
@@ -625,7 +623,6 @@ if (btnSubmitPasswordL2) {
     } else if (password === 'NADA') {
       // ¡Contraseña Correcta!
       modalPasswordL2.classList.remove('active');
-      modalBook2Img.classList.remove('active');
       showScreen('winL2');
     } else {
       errorPasswordL2.textContent = "Contraseña incorrecta";
@@ -641,7 +638,15 @@ if (btnWinStartL2) {
     isBook2Completed = true; // Marcar como completado
     if (book2) {
       book2.src = 'https://img.genially.com/673a19f17f2a360015238652/09b56558-dc87-4290-a47c-43f9a3d943a9.png';
-      book2.classList.remove('locked-book');
+      book2.classList.remove('locked-book', 'active-book');
+    }
+    const book3 = document.getElementById('book-3');
+    if (book3) {
+      book3.classList.remove('locked-book');
+      book3.classList.add('active-book');
+      book3.addEventListener('click', () => {
+        alert("El misterio del Libro 3 se desbloqueará próximamente.");
+      });
     }
     showScreen('books');
   });
@@ -652,3 +657,14 @@ if (btnCloseBook2Info) {
     modalBook2Info.classList.remove('active');
   });
 }
+
+// Escalar Genially automáticamente para cubrir toda la pantalla
+function resizeGenially() {
+  const slide = document.getElementById('1c4782a1-a68b-4900-8251-2a3873019715');
+  if (slide) {
+    const scale = Math.max(window.innerWidth / 1200, window.innerHeight / 675);
+    slide.style.transform = `scale(${scale})`;
+  }
+}
+window.addEventListener('resize', resizeGenially);
+resizeGenially(); // Aplicar al cargar
