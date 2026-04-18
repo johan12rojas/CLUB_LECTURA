@@ -1,0 +1,471 @@
+import { getRanking, saveScore } from './storage.js';
+import { initGame, startGameTimer, stopGameTimer } from './game.js';
+
+// --- ELEMENTOS DEL DOM ---
+const screens = {
+  start: document.getElementById('screen-start'),
+  game: document.getElementById('screen-game'),
+  narrative: document.getElementById('screen-narrative'),
+  cardDetail: document.getElementById('screen-card-detail'),
+  books: document.getElementById('screen-books'),
+  bookPuzzle: document.getElementById('screen-puzzle-l1'),
+  dragPuzzle: document.getElementById('screen-drag-puzzle'),
+  stats: document.getElementById('screen-stats')
+};
+
+const modalRegister = document.getElementById('modal-register');
+const modalPuzzle = document.getElementById('modal-puzzle');
+
+// Botones y Elementos
+const btnShowRegister = document.getElementById('btn-show-register');
+const btnShowStats = document.getElementById('btn-show-stats');
+const btnBackFromRegister = document.getElementById('btn-back-from-register');
+const btnStartGame = document.getElementById('btn-start-game');
+const inputPlayerName = document.getElementById('input-player-name');
+const btnSolvePuzzle = document.getElementById('btn-solve-puzzle');
+const btnAbandon = document.getElementById('btn-abandon');
+const btnBackFromStats = document.getElementById('btn-back-from-stats');
+const leaderboardBody = document.getElementById('leaderboard-body');
+const timerEl = document.getElementById('timer');
+const timerBooksEl = document.getElementById('timer-books');
+const timerPuzzleEl = document.getElementById('timer-puzzle');
+const bookTarget = document.getElementById('book-target');
+const btnArrowScene = document.getElementById('btn-arrow-scene');
+
+// Elementos Sopa de Letras (Reconstruidos)
+const book1 = document.getElementById('book-1');
+const btnTriggerKeypad = document.getElementById('btn-trigger-keypad');
+const btnGoToDragPuzzle = document.getElementById('btn-go-to-drag-puzzle');
+const modalKeypadL1 = document.getElementById('modal-keypad-l1');
+const btnCloseKeyL1 = document.getElementById('btn-close-key-l1');
+const inputCodeL1 = document.getElementById('input-code-l1');
+const btnConfirmCodeL1 = document.getElementById('btn-confirm-code-l1');
+
+// Elementos Puzzle Arrastrar (Recortes)
+const btnBackToWordsearch = document.getElementById('btn-back-to-wordsearch');
+const alphabetBank = document.getElementById('alphabet-bank');
+const placedLettersContainer = document.getElementById('placed-letters-container');
+
+// Elementos de la Escena Narrativa
+const slidingCard = document.getElementById('sliding-card');
+const speechBubble = document.getElementById('speech-bubble');
+
+// Elementos de la Vista en Detalle de la Carta
+const openCardTitle = document.getElementById('open-card-title');
+const interactiveEnvelope = document.getElementById('interactive-envelope');
+const letterOverlay = document.getElementById('letter-overlay');
+const btnBackToLibrary = document.getElementById('btn-back-to-library');
+
+let currentPlayerName = "";
+
+// --- NAVEGACIÓN ---
+function showScreen(screenKey) {
+  Object.values(screens).forEach(screen => screen.classList.remove('active'));
+  if (screens[screenKey]) {
+    screens[screenKey].classList.add('active');
+  }
+}
+
+// Inicializar
+showScreen('start');
+renderLeaderboard();
+
+// --- EVENTOS PANTALLA INICIO ---
+btnShowRegister.addEventListener('click', () => {
+  inputPlayerName.value = "";
+  btnStartGame.disabled = true;
+  modalRegister.classList.add('active'); // Muestra la ventana emergente
+});
+
+btnShowStats.addEventListener('click', () => {
+  renderLeaderboard();
+  showScreen('stats');
+});
+
+// --- EVENTOS VENTANA EMERGENTE REGISTRO ---
+inputPlayerName.addEventListener('input', (e) => {
+  const name = e.target.value.trim();
+  btnStartGame.disabled = name.length < 2;
+});
+
+btnBackFromRegister.addEventListener('click', () => {
+  modalRegister.classList.remove('active'); // Oculta la ventana emergente
+});
+
+btnStartGame.addEventListener('click', () => {
+  currentPlayerName = inputPlayerName.value.trim();
+  if (currentPlayerName) {
+    modalRegister.classList.remove('active'); // Cierra emergente
+    initGame([timerEl, timerBooksEl, timerPuzzleEl]);
+    startGameTimer();
+    showScreen('game');
+  }
+});
+
+// --- EVENTOS PANTALLA JUEGO ---
+btnArrowScene.addEventListener('click', () => {
+  showScreen('narrative');
+  
+  // Reseteamos clases por si se repite
+  slidingCard.classList.remove('slide-in', 'glow-active');
+  speechBubble.classList.remove('show-bubble');
+  
+  // Reseteamos la carta de la siguiente vista también por si se vuelve a jugar
+  interactiveEnvelope.src = "./IMG/carta2.png";
+  interactiveEnvelope.classList.remove('opened');
+  interactiveEnvelope.style.pointerEvents = "auto";
+  openCardTitle.classList.remove('fade-in-title');
+  if(letterOverlay) {
+    letterOverlay.classList.remove('show-overlay');
+  }
+
+  // Secuencia Narrativa
+  // La carta se desliza a los 2.5s mientras el jugador lee el inicio
+  setTimeout(() => {
+    slidingCard.classList.add('slide-in');
+  }, 2500);
+
+  // La carta brilla al tocar el suelo
+  setTimeout(() => {
+    slidingCard.classList.add('glow-active');
+  }, 3700); 
+
+  // Aparece el bocadillo de texto
+  setTimeout(() => {
+    speechBubble.classList.add('show-bubble');
+  }, 4400); 
+});
+
+// Transición al Detalle de la Carta (cuando se da click en la carta en el suelo)
+slidingCard.addEventListener('click', () => {
+  // Aseguramos que la opacidad fluya limpiamente y mostramos la pantalla
+  showScreen('cardDetail');
+  
+  // Reseteamos y lanzamos animación de giro
+  interactiveEnvelope.classList.remove('spin-in');
+  // Forzamos un reflow rápido para reiniciar la animación
+  void interactiveEnvelope.offsetWidth;
+  interactiveEnvelope.classList.add('spin-in');
+
+  // Transicionamos el texto "¡Ábrela!" instantes después de que inicia el giro
+  setTimeout(() => {
+    openCardTitle.classList.add('fade-in-title');
+  }, 1000);
+});
+
+// Evento al abrir la carta
+interactiveEnvelope.addEventListener('click', () => {
+  // Cambiamos a la carta abierta
+  interactiveEnvelope.src = "./IMG/cartaabierta.png";
+  interactiveEnvelope.classList.add('opened'); // Ajusta su posición
+  
+  // Quitamos texto superior y le quitamos la capacidad de cliquear otra vez
+  openCardTitle.classList.remove('fade-in-title');
+  interactiveEnvelope.style.pointerEvents = "none";
+
+  // Mostrar el mensaje transparente más rápido
+  setTimeout(() => {
+    letterOverlay.classList.add('show-overlay');
+  }, 500); // Aparece más rápido
+});
+
+// Avanzar hacia la Galería de los 5 libros
+btnBackToLibrary.addEventListener('click', () => {
+  showScreen('books');
+  if(letterOverlay) {
+    letterOverlay.classList.remove('show-overlay'); // esconderlo pa la próxima
+  }
+});
+
+bookTarget.addEventListener('click', () => {
+  modalPuzzle.classList.add('active'); // Abre la ventana para resolver/escapar
+});
+
+// --- EVENTOS PANTALLA LIBRO 1 (PUZZLE) ---
+book1.addEventListener('click', () => {
+  showScreen('bookPuzzle');
+  renderWordSearchL1();
+});
+
+btnTriggerKeypad.addEventListener('click', (e) => {
+  e.stopPropagation(); // No propagar al contenedor padre (que abre el puzzle de arrastre)
+  if(modalKeypadL1) modalKeypadL1.classList.add('active');
+  if(inputCodeL1) inputCodeL1.focus();
+});
+
+btnGoToDragPuzzle.addEventListener('click', () => {
+  showScreen('dragPuzzle');
+  initDragPuzzle();
+});
+
+btnBackToWordsearch.addEventListener('click', () => {
+  showScreen('bookPuzzle');
+});
+
+btnCloseKeyL1.addEventListener('click', () => {
+  if(modalKeypadL1) modalKeypadL1.classList.remove('active');
+});
+
+// Cerrar modal al hacer click fuera
+window.addEventListener('click', (e) => {
+  if (e.target === modalKeypadL1) {
+    modalKeypadL1.classList.remove('active');
+  }
+});
+
+btnConfirmCodeL1.addEventListener('click', () => {
+  const code = inputCodeL1.value.trim();
+  if (code === "4225030") { // NUEVO CÓDIGO
+    alert("¡Código Correcto! El misterio se resuelve...");
+    if(modalKeypadL1) modalKeypadL1.classList.remove('active');
+  } else {
+    alert("Código incorrecto. Sigue buscando...");
+  }
+});
+
+
+
+function initDragPuzzle() {
+  const alphabet = [
+    {l:'A',n:3}, {l:'B',n:2}, {l:'C',n:1}, {l:'D',n:0}, {l:'E',n:5}, {l:'F',n:1}, 
+    {l:'G',n:2}, {l:'H',n:9}, {l:'I',n:8}, {l:'J',n:2}, {l:'K',n:8}, {l:'L',n:2}, 
+    {l:'M',n:7}, {l:'N',n:2}, {l:'Ñ',n:3}, {l:'O',n:2}, {l:'P',n:2}, {l:'Q',n:5}, 
+    {l:'R',n:2}, {l:'S',n:4}, {l:'T',n:9}, {l:'U',n:6}, {l:'V',n:4}, {l:'W',n:2}, 
+    {l:'X',n:0}, {l:'Y',n:2}, {l:'Z',n:7}
+  ];
+
+  const colors = ['#FFCCCC', '#CCE5FF', '#D5F5E3', '#FCF3CF', '#EBDEF0', '#FAE5D3'];
+
+  alphabetBank.innerHTML = '';
+  alphabet.forEach(item => {
+    const scrap = createScrapElement(item, colors[Math.floor(Math.random() * colors.length)]);
+    alphabetBank.appendChild(scrap);
+    
+    // Lógica de arrastre
+    scrap.addEventListener('mousedown', (e) => startDrag(e, item));
+    scrap.addEventListener('touchstart', (e) => startDrag(e, item), { passive: false });
+  });
+}
+
+function createScrapElement(item, color) {
+  const styles = [
+    { bg: '#E74C3C', color: 'white', font: "'Impact', sans-serif" },
+    { bg: '#3498DB', color: 'white', font: "'Georgia', serif" },
+    { bg: '#2ECC71', color: '#1A1A1A', font: "'Courier New', monospace" },
+    { bg: '#F1C40F', color: '#1A1A1A', font: "'Brush Script MT', cursive" },
+    { bg: '#9B59B6', color: 'white', font: "'Verdana', sans-serif" },
+    { bg: '#E67E22', color: 'white', font: "'Comic Sans MS', cursive" },
+    { bg: '#1ABC9C', color: '#1A1A1A', font: "'Times New Roman', serif" },
+    { bg: '#34495E', color: 'white', font: "'Trebuchet MS', sans-serif" }
+  ];
+  
+  const randomStyle = styles[Math.floor(Math.random() * styles.length)];
+
+  const el = document.createElement('div');
+  el.className = 'letter-scrap';
+  el.style.backgroundColor = randomStyle.bg;
+  el.style.color = randomStyle.color;
+  el.style.fontFamily = randomStyle.font;
+  el.style.transform = `rotate(${Math.floor(Math.random() * 12) - 6}deg)`;
+  
+  el.innerHTML = `
+    <span class="scrap-number" style="color: ${randomStyle.color}; opacity: 0.8;">${item.n}</span>
+    ${item.l}
+  `;
+  return el;
+}
+
+let activeClone = null;
+let currentItem = null;
+let offsetX = 0;
+let offsetY = 0;
+
+function startDrag(e, item) {
+  e.preventDefault();
+  currentItem = item;
+  const original = e.currentTarget;
+  const rect = original.getBoundingClientRect();
+  
+  const clientX = e.type.startsWith('touch') ? e.touches[0].clientX : e.clientX;
+  const clientY = e.type.startsWith('touch') ? e.touches[0].clientY : e.clientY;
+
+  offsetX = clientX - rect.left;
+  offsetY = clientY - rect.top;
+
+  // Crear clon para arrastrar
+  activeClone = original.cloneNode(true);
+  activeClone.classList.add('cloned');
+  activeClone.style.left = `${clientX - offsetX}px`;
+  activeClone.style.top = `${clientY - offsetY}px`;
+  document.body.appendChild(activeClone);
+
+  document.addEventListener('mousemove', moveDrag);
+  document.addEventListener('touchmove', moveDrag, { passive: false });
+  document.addEventListener('mouseup', endDrag);
+  document.addEventListener('touchend', endDrag);
+}
+
+function moveDrag(e) {
+  if (!activeClone) return;
+  const moveX = e.type.startsWith('touch') ? e.touches[0].clientX : e.clientX;
+  const moveY = e.type.startsWith('touch') ? e.touches[0].clientY : e.clientY;
+  activeClone.style.left = `${moveX - offsetX}px`;
+  activeClone.style.top = `${moveY - offsetY}px`;
+}
+
+function endDrag(e) {
+  if (!activeClone) return;
+
+  const dropZone = document.getElementById('drop-zone');
+  const rect = dropZone.getBoundingClientRect();
+
+  // Obtenemos el centro del recorte que se está arrastrando
+  const cloneRect = activeClone.getBoundingClientRect();
+  const centerX = cloneRect.left + cloneRect.width / 2;
+  const centerY = cloneRect.top + cloneRect.height / 2;
+
+  // Detección basada en si el CENTRO del recorte cae en la zona blanca
+  if (centerX >= rect.left && centerX <= rect.right && 
+      centerY >= rect.top && centerY <= rect.bottom) {
+    
+    const finalScrap = activeClone.cloneNode(true);
+    finalScrap.classList.remove('cloned');
+    finalScrap.style.position = 'relative';
+    finalScrap.style.left = 'auto'; // Resetear posiciones fijas
+    finalScrap.style.top = 'auto';
+    finalScrap.style.transform = `rotate(${Math.floor(Math.random() * 10) - 5}deg)`;
+    finalScrap.dataset.letter = currentItem.l;
+    
+    finalScrap.addEventListener('click', () => {
+      finalScrap.remove();
+      checkWordFormed();
+    });
+
+    placedLettersContainer.appendChild(finalScrap);
+    checkWordFormed();
+  }
+
+  activeClone.remove();
+  activeClone = null;
+  document.removeEventListener('mousemove', moveDrag);
+  document.removeEventListener('touchmove', moveDrag);
+  document.removeEventListener('mouseup', endDrag);
+  document.removeEventListener('touchend', endDrag);
+}
+
+function checkWordFormed() {
+  const letters = Array.from(placedLettersContainer.children).map(c => c.dataset.letter).join('');
+  if (letters.toUpperCase() === "SOLEDAD") {
+    console.log("Palabra SOLEDAD formada correctamente.");
+    // No mostrar el código automáticamente, dejar que el usuario lo vea en los recortes
+  }
+}
+
+function renderWordSearchL1() {
+  const gridContainer = document.getElementById('grid-l1');
+  if (!gridContainer) return;
+
+  const letters = [
+    ['A', 'G', 'C', 'I', 'A', 'Z', 'G', 'C', 'I', 'C', 'Z'],
+    ['M', 'E', 'C', 'L', 'S', 'P', 'E', 'S', 'A', 'S', 'D'],
+    ['I', 'C', 'U', 'E', 'G', 'B', 'C', 'U', 'F', 'O', 'B'],
+    ['S', 'R', 'E', 'L', 'A', 'C', 'I', 'Ó', 'N', 'L', 'V'],
+    ['T', 'V', 'S', 'T', 'I', 'Q', 'E', 'S', 'F', 'E', 'Q'],
+    ['A', 'L', 'S', 'O', 'L', 'K', 'S', 'M', 'O', 'D', 'K'],
+    ['D', 'I', 'N', 'O', 'P', 'A', 'R', 'E', 'J', 'A', 'S'],
+    ['B', 'C', 'U', 'F', 'G', 'B', 'C', 'U', 'F', 'D', 'B'],
+    ['F', 'A', 'M', 'I', 'L', 'I', 'A', 'S', 'U', 'O', 'V'],
+    ['Q', 'U', 'S', 'F', 'I', 'Q', 'U', 'S', 'F', 'I', 'Q']
+  ];
+
+  const words = [
+    { name: 'AMISTAD', cells: [[0,0], [1,0], [2,0], [3,0], [4,0], [5,0], [6,0]] },
+    { name: 'RELACIÓN', cells: [[3,1], [3,2], [3,3], [3,4], [3,5], [3,6], [3,7], [3,8]] },
+    { name: 'PAREJAS', cells: [[6,4], [6,5], [6,6], [6,7], [6,8], [6,9], [6,10]] },
+    { name: 'FAMILIAS', cells: [[8,0], [8,1], [8,2], [8,3], [8,4], [8,5], [8,6], [8,7]] },
+    { name: 'SOLEDAD', cells: [[1,9], [2,9], [3,9], [4,9], [5,9], [6,9], [7,9]] }
+  ];
+
+  gridContainer.innerHTML = '';
+  const cellElements = [];
+
+  letters.forEach((row, rIdx) => {
+    row.forEach((char, cIdx) => {
+      const cell = document.createElement('div');
+      cell.className = 'cell-l1';
+      cell.textContent = char;
+      cell.dataset.row = rIdx;
+      cell.dataset.col = cIdx;
+      
+      cell.addEventListener('mouseenter', () => {
+        const foundWord = words.find(w => w.cells.some(c => c[0] === rIdx && c[1] === cIdx));
+        if (foundWord) {
+          highlightWordL1(foundWord.cells, true, cellElements);
+        }
+      });
+
+      cell.addEventListener('mouseleave', () => {
+        const foundWord = words.find(w => w.cells.some(c => c[0] === rIdx && c[1] === cIdx));
+        if (foundWord) {
+          highlightWordL1(foundWord.cells, false, cellElements);
+        }
+      });
+
+      gridContainer.appendChild(cell);
+      cellElements.push(cell);
+    });
+  });
+}
+
+function highlightWordL1(cells, active, cellElements) {
+  cells.forEach(coord => {
+    const el = cellElements.find(e => parseInt(e.dataset.row) === coord[0] && parseInt(e.dataset.col) === coord[1]);
+    if (el) {
+      if (active) el.classList.add('hover-highlight');
+      else el.classList.remove('hover-highlight');
+    }
+  });
+}
+
+btnSolvePuzzle.addEventListener('click', () => {
+  const result = stopGameTimer();
+  modalPuzzle.classList.remove('active');
+  
+  // Guardar resultado
+  saveScore(currentPlayerName, result.timeInSeconds, result.formattedTime);
+  
+  alert(`¡Felicidades ${currentPlayerName}! Escapaste en ${result.formattedTime}.`);
+  
+  // Ir a estadísticas para ver tu posición
+  renderLeaderboard();
+  showScreen('stats');
+});
+
+btnAbandon.addEventListener('click', () => {
+  modalPuzzle.classList.remove('active'); // Simplemente vuelve a observar (cierra el modal final)
+});
+
+// --- EVENTOS PANTALLA ESTADÍSTICAS ---
+btnBackFromStats.addEventListener('click', () => {
+  showScreen('start');
+});
+
+function renderLeaderboard() {
+  const ranking = getRanking();
+  leaderboardBody.innerHTML = "";
+  
+  if (ranking.length === 0) {
+    leaderboardBody.innerHTML = `<tr><td colspan="3" style="text-align:center;">No hay registros aún. ¡Sé el primero!</td></tr>`;
+    return;
+  }
+
+  ranking.forEach((score, index) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>#${index + 1}</td>
+      <td>${score.name}</td>
+      <td>${score.formattedTime}</td>
+    `;
+    leaderboardBody.appendChild(tr);
+  });
+}

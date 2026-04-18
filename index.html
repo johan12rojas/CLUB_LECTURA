@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Escape Room: Los Libros Perdidos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+
+  <!-- PANTALLA 1: Inicio -->
+  <section id="screen-start" class="screen active" style="background-image: url('./IMG/inicio.png');">
+    <div class="content flex-center column">
+      <div class="btn-group">
+        <button id="btn-show-register" class="start-btn">Iniciar Juego</button>
+        <button id="btn-show-stats" class="start-btn">Estadísticas</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VENTANA EMERGENTE: Registro -->
+  <div id="modal-register" class="modal">
+    <div class="glass-card flex-center column">
+      <h2>Registro de Investigador</h2>
+      <p>Introduce tu nombre para iniciar el contador.</p>
+      <input type="text" id="input-player-name" placeholder="Tu Nombre O Apodo..." autocomplete="off">
+      <button id="btn-start-game" class="btn primary-btn" disabled>Empezar la Aventura</button>
+      <button id="btn-back-from-register" class="btn text-btn">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- PANTALLA 3: Juego / Escenario -->
+  <section id="screen-game" class="screen" style="background-image: url('./IMG/escenarioo.png');">
+    <div class="top-bar">
+      <span class="timer-display">Tiempo: <span id="timer">00:00:00</span></span>
+    </div>
+    
+    <!-- Objetos interactivos en el escenario -->
+    <div class="interactive-elements">
+      <img src="./IMG/start.png" id="btn-arrow-scene" alt="Flecha" class="arrow-img" />
+      
+      <div id="book-target" class="book-container">
+        <span class="q-mark q-mark-1">?</span>
+        <span class="q-mark q-mark-2">?</span>
+        <span class="q-mark q-mark-3">?</span>
+        <img src="./IMG/libro.png" alt="Libro" class="book-img" />
+      </div>
+    </div>
+    
+    <!-- Modal final del puzzle -->
+    <div id="modal-puzzle" class="modal">
+      <div class="glass-card">
+        <h3>El Acertijo Final</h3>
+        <p>Has encontrado el libro perdido. ¿Listo para escapar?</p>
+        
+        <button id="btn-solve-puzzle" class="btn puzzle-btn">¡Escapar!</button>
+        <button id="btn-abandon" class="btn text-btn">Volver a observar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANTALLA 4: Escena Narrativa -->
+  <section id="screen-narrative" class="screen" style="background-image: url('./IMG/fondo.png');">
+    <div class="narrative-content">
+      <!-- Panel de texto derecho -->
+      <div class="text-panel glass-card">
+        <p>Estás trabajando en el Club de Lectura de UNISIMON. Hoy es un día especial, pues han llegado libros misteriosos para todos los miembros, pero algo raro ocurre.</p>
+        <p>Al abrir la biblioteca, de repente, una carta deslizada por debajo de la puerta cae a tus pies.</p>
+        <p>¿Qué contiene esta carta? ¿Es una pista para un nuevo desafío literario?</p>
+      </div>
+
+      <!-- Carta que se deslizará con Tooltip -->
+      <div id="sliding-card" class="sliding-card-wrapper">
+        <img src="./IMG/cartatirada.png" alt="Carta Deslizada" class="sliding-card-img" />
+        <span class="card-tooltip">¡Presiona para averiguarlo!</span>
+      </div>
+
+      <!-- Cuadro de diálogo del protagonista -->
+      <div id="speech-bubble" class="speech-bubble">
+        ¿Y esto?
+      </div>
+    </div>
+  </section>
+
+  <!-- PANTALLA 5: Detalle de la Carta (Vista de Cerca) -->
+  <section id="screen-card-detail" class="screen" style="background-color: #8c5d41;">
+    <div class="card-detail-content">
+      <div id="open-card-title" class="open-card-title">¡Ábrela!</div>
+      <img id="interactive-envelope" src="./IMG/carta2.png" alt="Sobre Cerrado" class="envelope-img" />
+      
+      <!-- Overlay Oscuro con el mensaje de la Carta -->
+      <div id="letter-overlay" class="letter-overlay">
+        <!-- Letras decorativas tipo recorte encima de la carta -->
+        <span class="deco-letter deco-tl">A</span>
+        <span class="deco-letter deco-tr">D</span>
+        <span class="deco-letter deco-bl">X</span>
+        <span class="deco-letter deco-br">O</span>
+        <div class="letter-message">
+          <div class="letter-title">EL MISTERIO LITERARIO</div>
+          <p>He escondido 5 grandes libros de la literatura del siglo XX por toda la biblioteca. Encuentra las pistas antes de que lleguen los miembros del club de lectura. ¿Estás listo para el reto?</p>
+
+          <p class="signature">Firmado: El Club de Lectura</p>
+        </div>
+        <img id="btn-back-to-library" src="./IMG/continuar.png" alt="Continuar" class="continuar-img-btn" />
+      </div>
+    </div>
+  </section>
+
+  <!-- PANTALLA 6: Libros Horizontales (e2) -->
+  <section id="screen-books" class="screen" style="background-image: url('./IMG/e2.png');">
+    <div class="top-bar">
+      <span class="timer-display">Tiempo: <span id="timer-books">00:00:00</span></span>
+    </div>
+    <div class="books-shelf">
+      <img src="./IMG/l1.png" alt="Libro 1" class="book-item active-book" id="book-1" />
+      <img src="./IMG/l2.png" alt="Libro 2" class="book-item locked-book" id="book-2" />
+      <img src="./IMG/l3.png" alt="Libro 3" class="book-item locked-book" id="book-3" />
+      <img src="./IMG/l4.png" alt="Libro 4" class="book-item locked-book" id="book-4" />
+      <img src="./IMG/l5.png" alt="Libro 5" class="book-item locked-book" id="book-5" />
+    </div>
+  </section>
+
+  <!-- PANTALLA 7: Estadísticas -->
+  <section id="screen-stats" class="screen">
+    <div class="stats-wrapper">
+      <div class="stats-header">
+        <span class="stats-icon">🏆</span>
+        <h2>Salón de la Fama</h2>
+        <p>Los investigadores más rápidos del Club de Lectura</p>
+      </div>
+      <div class="table-container">
+        <table id="leaderboard-table">
+          <thead>
+            <tr>
+              <th>🧐 Posición</th>
+              <th>📛 Nombre</th>
+              <th>⏱️ Tiempo</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-body">
+            <!-- Renderizado dinámico aquí -->
+          </tbody>
+        </table>
+      </div>
+      <button id="btn-back-from-stats" class="btn primary-btn">Volver al Inicio</button>
+    </div>
+  </section>
+
+  <!-- PANTALLA EXCLUSIVA: Sopa de Letras (Libro 1) - Reconstrucción -->
+  <section id="screen-puzzle-l1" class="screen puzzle-screen-style">
+    <div class="top-bar">
+      <span class="timer-display">Tiempo: <span id="timer-puzzle">00:00:00</span></span>
+    </div>
+
+    <div class="puzzle-wrapper">
+      <!-- Decoración de Fondo Específica -->
+      <div class="puzzle-bg-overlay"></div>
+
+      <div class="puzzle-content-area">
+        <!-- Izquierda: Narrativa y Pista -->
+        <div class="puzzle-sidebar">
+          <div class="speech-bubble-l1">
+            Aquí hay una palabra fuera de lugar...
+          </div>
+          
+          <div class="key-interaction-zone">
+            <!-- Imagen del alfabeto (abre puzzle de arrastre) -->
+            <div class="pista-visual-container clickable-puzzle-trigger" id="btn-go-to-drag-puzzle">
+              <img src="./IMG/alfabeto.png" alt="Ver Recortes" class="pista-image" />
+              <!-- Llave ENCIMA de la imagen, en la esquina inferior derecha -->
+              <button id="btn-trigger-keypad" class="key-circle-btn-legacy">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#5d4037" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.778-7.778zm0 0L15.5 7.5m0 0l3 3m-3-3l-2.5-2.5" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Derecha: Sopa de Letras -->
+        <div class="puzzle-main">
+          <div id="grid-l1" class="sopa-grid-container">
+            <!-- Inyectado por JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de Teclado -->
+    <div id="modal-keypad-l1" class="puzzle-overlay-modal">
+      <div class="keypad-box">
+        <button id="btn-close-key-l1" class="close-btn-keypad">&times;</button>
+        <div class="key-status-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            <circle cx="12" cy="16" r="1.5"/>
+          </svg>
+        </div>
+        <h2>Parece que el código está formado por 7 números</h2>
+        <div class="keypad-input-row">
+          <input type="text" id="input-code-l1" placeholder="Introduce la contraseña" maxlength="7">
+          <button id="btn-confirm-code-l1">&rsaquo;</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANTALLA EXCLUSIVA: Puzzle Arrastrar Letras -->
+  <section id="screen-drag-puzzle" class="screen drag-puzzle-style">
+    <div class="top-bar-drag">
+      <img id="btn-back-to-wordsearch" src="./IMG/continuar.png" alt="Volver" class="back-img-btn" />
+    </div>
+
+    <div class="drag-container">
+      <div id="drop-zone" class="drop-zone-paper">
+        <p class="drop-hint">Arrastra las letras en este espacio y forma la respuesta al acertijo anterior.</p>
+        <div id="placed-letters-container" class="placed-letters"></div>
+      </div>
+
+      <div id="alphabet-bank" class="alphabet-bank">
+        <!-- Letras generadas por JS -->
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
