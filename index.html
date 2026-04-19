@@ -7,7 +7,7 @@
   <title>Escape Room: Los Libros Perdidos</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;700&family=Source+Sans+Pro:wght@400;600&family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./src/style.css">
 </head>
 
@@ -155,6 +155,7 @@
 
   <!-- PANTALLA EXCLUSIVA: Sopa de Letras (Libro 1) - Reconstrucción -->
   <section id="screen-puzzle-l1" class="screen puzzle-screen-style">
+    <button id="btn-close-puzzle-l1" class="close-modal-btn" style="position: absolute; top: 15px; right: 15px; z-index: 105;">&times;</button>
     <div class="top-bar">
       <span class="timer-display">Tiempo: <span id="timer-puzzle">00:00:00</span></span>
     </div>
@@ -210,7 +211,11 @@
         <h2>Parece que el código está formado por 7 números</h2>
         <div class="keypad-input-row">
           <input type="text" id="input-code-l1" placeholder="Introduce la contraseña" maxlength="7">
-          <button id="btn-confirm-code-l1">&rsaquo;</button>
+          <button id="btn-confirm-code-l1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18l6-6-6-6" />
+            </svg>
+          </button>
         </div>
       </div>
     </div>
@@ -319,8 +324,34 @@
     </div>
   </div>
 
+  <!-- MODAL: Detalles del Libro 3 (Como agua para chocolate) -->
+  <div id="modal-book3-info" class="modal">
+    <div class="book-info-card glass-modal">
+      <button id="btn-close-book3-info" class="close-modal-btn">&times;</button>
+
+      <div class="book-info-content">
+        <div class="book-info-left">
+          <div class="author-image-container">
+            <img src="./IMG/laura.png" alt="Laura Esquivel" class="author-img" />
+          </div>
+        </div>
+
+        <div class="book-info-right">
+          <h2 class="book-title-info" style="font-size: 1.95rem; font-family: 'Outfit', sans-serif; font-weight: 800; margin-bottom: 5px; line-height: 1.1;">Como agua para chocolate</h2>
+          <h3 class="book-author-info" style="font-size: 1.2rem; font-family: 'Outfit', sans-serif; margin-bottom: 10px;">Laura Esquivel <br> 1989 (México)</h3>
+          <div class="book-text-info" style="font-size: 1rem; line-height: 1.55; font-family: 'Outfit', sans-serif;">
+            <p>Es una novela mexicana que mezcla cocina, amo<span class="highlight-yellow">R</span> y magia. Tita, la protagonista, no puede casarse con el hombre que ama por una tradición familiar. A través de la comida, expresa sus emociones y cambia el mundo que la rodea. La h<span class="highlight-yellow">I</span>storia tiene elementos de realismo mágico y es también una crítica a las normas sociales. Cada capítulo comienza con una receta y una historia romántica muy especial.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- PANTALLA EXCLUSIVA: Imagen Libro 2 -->
   <section id="screen-puzzle-l2" class="screen puzzle-screen-style" style="display: flex; justify-content: center; align-items: center;">
+    <div class="top-bar" style="z-index: 999999999;">
+      <span class="timer-display">Tiempo: <span id="timer-puzzle-l2">00:00:00</span></span>
+    </div>
     <button id="btn-close-book2-img" class="close-modal-btn"
       style="position:absolute; top: 20px; right: 20px; z-index: 999999999;">&times;</button>
 
@@ -439,7 +470,7 @@
                           data-noddus-item-name="Imagen" id="82687b0e-94e6-4bc9-a302-6f6e72b430e6"
                           class="genially-view-item genially-view-image"
                           style="width: 262.398px; height: 251.242px; opacity: 1; position: relative; overflow: hidden;">
-                          <div style="position: absolute; inset: -22.4688% 4.31e-05% -96.5525% -272.506%;"><img alt=""
+                          <div style="position: absolute; inset: -22.4688% 0% -96.5525% -272.506%;"><img alt=""
                               src="https://img.genially.com/673a19f17f2a360015238652/a0d73a08-451e-44ff-bc44-7a2b2b96d08e.png"
                               style="width: 100%; height: 100%; transform: rotate(0deg);"></div>
                         </div>
@@ -556,11 +587,70 @@
       <h2>Escribe la contraseña (en mayúscula)</h2>
       <div class="keypad-input-row">
         <input type="text" id="input-password-l2" placeholder="Introduce la contraseña" autocomplete="off">
-        <button id="btn-submit-password-l2">&rsaquo;</button>
+        <button id="btn-submit-password-l2">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18l6-6-6-6" />
+          </svg>
+        </button>
       </div>
       <p id="error-password-l2" style="color: #ffcccc; margin-top: 15px; font-size: 14px; opacity: 0; transition: opacity 0.3s; text-align: center;">Contraseña incorrecta</p>
     </div>
   </div>
+  <!-- PANTALLA EXCLUSIVA: Libro 3 -->
+  <section id="screen-puzzle-l3" class="screen puzzle-l3-style">
+    <div class="top-bar" style="left: 50%; transform: translateX(-50%); z-index: 105;">
+      <span class="timer-display">Tiempo: <span id="timer-puzzle-l3">00:00:00</span></span>
+    </div>
+    <button id="btn-close-puzzle-l3" class="close-modal-btn" style="position: absolute; top: 15px; right: 15px; z-index: 105;">&times;</button>
+    <!-- Emojis en la esquina superior izquierda -->
+    <div class="l3-emojis">
+      <span class="emoji-drop">💧</span>
+      <span class="emoji-choco">🍫</span>
+    </div>
+    
+    <!-- Contenedor Gris Principal -->
+    <div class="l3-grey-container" id="l3-grey-container">
+      <h2 class="l3-title">Encuentra el título del libro 3</h2>
+      
+      <!-- Letrero parpadeante -->
+      <div id="l3-hint-text" class="l3-hint-text">Arrastra la luz para ver entre la oscuridad</div>
+      
+      <!-- Círculo de luz flotante -->
+      <div class="l3-flashlight-ball" id="l3-flashlight-ball"></div>
+      
+      <!-- Capa de Palabras donde ocurre la magia -->
+      <div class="l3-words-layer" id="l3-words-layer">
+        <!-- Generadas por JS -->
+      </div>
+
+      <!-- MODAL ERROR LIBRO 3 DENTRO DEL CONTENEDOR GRIS -->
+      <div id="modal-error-l3" class="modal-inside-grey">
+        <div class="error-l3-content">
+          <h2 class="error-l3-title">¡ERROR!</h2>
+          <p class="error-l3-sub">Observa bien.</p>
+          <button id="btn-retry-l3" class="btn-retry-orange">
+            <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 14 4 9l5-5" />
+              <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANTALLA 11: Victoria Libro 3 -->
+  <section id="screen-win-l3" class="screen win-screen-style" style="background-image: url('./IMG/win.png');">
+    <div class="win-container">
+      <img src="./IMG/magic.png" alt="Magic" class="magic-anim" />
+      <div class="book-reveal-wrapper">
+        <img src="./IMG/agualibro.png" alt="Como agua para chocolate" class="book-revealed" />
+      </div>
+      <button id="btn-win-start-l3" class="win-start-btn">
+        <img src="./IMG/start.png" alt="Continuar" />
+      </button>
+    </div>
+  </section>
 
   <script type="module" src="./src/main.js"></script>
 </body>

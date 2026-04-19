@@ -13,7 +13,9 @@ const screens = {
   stats: document.getElementById('screen-stats'),
   winL1: document.getElementById('screen-win-l1'),
   winL2: document.getElementById('screen-win-l2'),
-  bookPuzzleL2: document.getElementById('screen-puzzle-l2')
+  bookPuzzleL2: document.getElementById('screen-puzzle-l2'),
+  bookPuzzleL3: document.getElementById('screen-puzzle-l3'),
+  winL3: document.getElementById('screen-win-l3')
 };
 
 const modalRegister = document.getElementById('modal-register');
@@ -32,6 +34,8 @@ const leaderboardBody = document.getElementById('leaderboard-body');
 const timerEl = document.getElementById('timer');
 const timerBooksEl = document.getElementById('timer-books');
 const timerPuzzleEl = document.getElementById('timer-puzzle');
+const timerPuzzleL2El = document.getElementById('timer-puzzle-l2');
+const timerPuzzleL3El = document.getElementById('timer-puzzle-l3');
 const bookTarget = document.getElementById('book-target');
 const btnArrowScene = document.getElementById('btn-arrow-scene');
 
@@ -63,6 +67,10 @@ const btnCloseBook2Img = document.getElementById('btn-close-book2-img');
 const modalBook2Info = document.getElementById('modal-book2-info');
 const btnCloseBook2Info = document.getElementById('btn-close-book2-info');
 
+// Elementos Modal Detalles Libro 3
+const modalBook3Info = document.getElementById('modal-book3-info');
+const btnCloseBook3Info = document.getElementById('btn-close-book3-info');
+
 // Elementos de la Escena Narrativa
 const slidingCard = document.getElementById('sliding-card');
 const speechBubble = document.getElementById('speech-bubble');
@@ -76,6 +84,7 @@ const btnBackToLibrary = document.getElementById('btn-back-to-library');
 let currentPlayerName = "";
 let isBook1Completed = false;
 let isBook2Completed = false; // Estado del progreso Libro 2
+let isBook3Completed = false; // Estado del progreso Libro 3
 
 // --- NAVEGACIÓN ---
 function showScreen(screenKey) {
@@ -115,7 +124,7 @@ btnStartGame.addEventListener('click', () => {
   currentPlayerName = inputPlayerName.value.trim();
   if (currentPlayerName) {
     modalRegister.classList.remove('active'); // Cierra emergente
-    initGame([timerEl, timerBooksEl, timerPuzzleEl]);
+    initGame([timerEl, timerBooksEl, timerPuzzleEl, timerPuzzleL2El, timerPuzzleL3El]);
     startGameTimer();
     showScreen('game');
   }
@@ -645,7 +654,14 @@ if (btnWinStartL2) {
       book3.classList.remove('locked-book');
       book3.classList.add('active-book');
       book3.addEventListener('click', () => {
-        alert("El misterio del Libro 3 se desbloqueará próximamente.");
+        if (isBook3Completed) {
+          if (modalBook3Info) modalBook3Info.classList.add('active');
+        } else {
+          showScreen('bookPuzzleL3');
+          if (typeof window.initFlashlightPuzzleL3 === 'function') {
+            window.initFlashlightPuzzleL3();
+          }
+        }
       });
     }
     showScreen('books');
@@ -655,6 +671,13 @@ if (btnWinStartL2) {
 if (btnCloseBook2Info) {
   btnCloseBook2Info.addEventListener('click', () => {
     modalBook2Info.classList.remove('active');
+  });
+}
+
+// Cerrar modal de Libro 3
+if (btnCloseBook3Info) {
+  btnCloseBook3Info.addEventListener('click', () => {
+    if (modalBook3Info) modalBook3Info.classList.remove('active');
   });
 }
 
@@ -668,3 +691,168 @@ function resizeGenially() {
 }
 window.addEventListener('resize', resizeGenially);
 resizeGenially(); // Aplicar al cargar
+
+// --- LÓGICA DE LA LINTERNA (LIBRO 3) ---
+const l3GreyContainer = document.getElementById('l3-grey-container');
+const l3FlashlightBall = document.getElementById('l3-flashlight-ball');
+const l3WordsLayer = document.getElementById('l3-words-layer');
+
+const l3WordsList = [
+  "Las trapecistas", "La última niebla", "El cuarto de atrás", "La piel del cielo",
+  "Balún Canán", "La nave de los locos", "Arráncame la vida", 
+  "La noche de Tlatelolco", "La amortajada", "La mujer rota", 
+  "Hasta no verte Jesús mío", "Lo que guarda el río", "Papeles de Pandora", 
+  "Delirio", "Yo, la peor", "Isla de pasión", 
+  "Estaba la pájara pinta sentada en el verde limón", "Los recuerdos del porvenir", "Sab"
+];
+
+let isL3Generated = false;
+
+// Seguimiento del cursor / dedo
+if (l3GreyContainer && l3FlashlightBall) {
+  const updateLightPosition = (clientX, clientY) => {
+    const rect = l3GreyContainer.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    
+    // Solo mostrar la luz si está dentro del contenedor
+    if (x >= 0 && x <= rect.width && y >= 0 && y <= rect.height) {
+      l3FlashlightBall.style.left = `${x}px`;
+      l3FlashlightBall.style.top = `${y}px`;
+      l3FlashlightBall.style.opacity = '1';
+    } else {
+      l3FlashlightBall.style.opacity = '0';
+    }
+  };
+
+  l3GreyContainer.addEventListener('mousemove', (e) => {
+    updateLightPosition(e.clientX, e.clientY);
+  });
+
+  l3GreyContainer.addEventListener('mouseleave', () => {
+    l3FlashlightBall.style.opacity = '0';
+  });
+
+  l3GreyContainer.addEventListener('touchmove', (e) => {
+    e.preventDefault(); // Prevenir scroll mientras se busca
+    updateLightPosition(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: false });
+}
+
+// Función global que será llamada cuando el Libro 3 abra (Reemplacé el listener antiguo en btnWinStartL2)
+window.initFlashlightPuzzleL3 = function() {
+  if (!l3WordsLayer || isL3Generated) return;
+  isL3Generated = true; // Solo generar 1 vez
+  
+  l3WordsLayer.innerHTML = ''; // Limpiar 
+  
+  const allWords = [...l3WordsList, "Como agua para chocolate"];
+  
+  // Posiciones prediseñadas en una cuadrícula (4 columnas, 5 filas) para evitar que se pisen
+  const positions = [
+    {r: 0, c: 0}, {r: 0, c: 1}, {r: 0, c: 2}, {r: 0, c: 3},
+    {r: 1, c: 0}, {r: 1, c: 1}, {r: 1, c: 2}, {r: 1, c: 3},
+    {r: 2, c: 0}, {r: 2, c: 1}, {r: 2, c: 2}, {r: 2, c: 3},
+    {r: 3, c: 0}, {r: 3, c: 1}, {r: 3, c: 2}, {r: 3, c: 3},
+    {r: 4, c: 0}, {r: 4, c: 1}, {r: 4, c: 2}, {r: 4, c: 3}
+  ];
+  
+  // Barajar las posiciones
+  positions.sort(() => Math.random() - 0.5);
+  
+  allWords.forEach((word, index) => {
+    const pos = positions[index];
+    const span = document.createElement('span');
+    span.className = 'l3-word';
+    
+    // Posicionamiento porcentual: centralizamos el anclaje entre 20% y 80% aprox
+    const top = 22 + (pos.r * 14) + (Math.random() * 4 - 2);  // ~22% a ~78%
+    let left = 18 + (pos.c * 21) + (Math.random() * 4 - 2);   // ~18% a ~81%
+    
+    // Tamaños desordenados
+    const sizeOpts = [0.7, 0.9, 1.1, 1.3, 1.6];
+    const randSize = sizeOpts[Math.floor(Math.random() * sizeOpts.length)];
+    span.style.fontSize = `${1.2 * randSize}rem`;
+
+    // Rotaciones locas
+    const rotOpts = [0, 0, 90, -90, 180, 15, -15, 45, -45, 10, -10]; 
+    const randRot = rotOpts[Math.floor(Math.random() * rotOpts.length)];
+    span.style.setProperty('--rot', `${randRot}deg`);
+
+    span.style.top = `${top}%`;
+    span.style.left = `${left}%`;
+    span.textContent = word;
+
+    const isCorrect = word === "Como agua para chocolate";
+
+    span.addEventListener('click', () => {
+      if (isCorrect) {
+        showScreen('winL3');
+      } else {
+        const modalErrorL3 = document.getElementById('modal-error-l3');
+        if (modalErrorL3) modalErrorL3.classList.add('active');
+      }
+    });
+
+    l3WordsLayer.appendChild(span);
+  });
+  
+  // Mostrar y luego desvanecer el letrero de pista
+  const hintText = document.getElementById('l3-hint-text');
+  if (hintText) {
+    hintText.style.opacity = '0.8';
+    setTimeout(() => {
+      hintText.style.opacity = '0';
+    }, 4500); // Se esconde tras 4.5 segundos
+  }
+
+  // Asignar el evento para el botón de reintentar solo una vez
+  const btnRetryL3 = document.getElementById('btn-retry-l3');
+  const modalErrorL3 = document.getElementById('modal-error-l3');
+  if (btnRetryL3 && modalErrorL3) {
+    btnRetryL3.onclick = () => {
+      modalErrorL3.classList.remove('active');
+    };
+  }
+};
+
+// =========================================
+// BOTONES DE CIERRE (REGRESO A LIBRERO)
+// =========================================
+const btnClosePuzzleL1 = document.getElementById('btn-close-puzzle-l1');
+if (btnClosePuzzleL1) {
+  btnClosePuzzleL1.addEventListener('click', () => {
+    showScreen('books');
+  });
+}
+
+const btnClosePuzzleL3 = document.getElementById('btn-close-puzzle-l3');
+if (btnClosePuzzleL3) {
+  btnClosePuzzleL3.addEventListener('click', () => {
+    showScreen('books');
+  });
+}
+
+// Botón de continuar en la pantalla de Victoria del Libro 3
+const btnWinStartL3 = document.getElementById('btn-win-start-l3');
+if (btnWinStartL3) {
+  btnWinStartL3.addEventListener('click', () => {
+    isBook3Completed = true; // Marcar como completado
+    
+    // Actualizar imagen Libro 3
+    const book3El = document.getElementById('book-3');
+    if (book3El) {
+      book3El.src = './IMG/LL3.png';
+      book3El.classList.remove('active-book'); // Evita que siga parpadeando
+    }
+    
+    // Desbloquear Libro 4
+    const book4 = document.getElementById('book-4');
+    if (book4) {
+      book4.classList.remove('locked-book');
+      book4.classList.add('active-book');
+    }
+    
+    showScreen('books');
+  });
+}

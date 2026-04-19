@@ -1167,14 +1167,28 @@ td {
   background: none;
   border: none;
   color: #fff;
-  font-size: 2.5rem;
   cursor: pointer;
-  transition: transform 0.2s;
+  transition: all 0.2s;
+  padding: 0 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.keypad-input-row button svg {
+  width: 40px;
+  height: 40px;
+  stroke: #fff;
+  transition: all 0.2s;
 }
 
 .keypad-input-row button:hover {
+  transform: scale(1.1);
+}
+
+.keypad-input-row button:hover svg {
+  stroke: #D4AF37;
   transform: translateX(5px);
-  color: #D4AF37;
 }
 
 /* ========================================= */
@@ -1628,3 +1642,416 @@ td {
   animation: pop-in 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
 }
 
+/* ========================================= */
+/* PANTALLA EXCLUSIVA: LIBRO 3               */
+/* ========================================= */
+.puzzle-l3-style {
+  background-color: #8c5d41 !important; /* Escenario marrón */
+  display: flex !important;
+  justify-content: center;
+  align-items: center;
+}
+
+#screen-puzzle-l3 {
+  display: none !important; /* Oculto por defecto usando rules directos */
+}
+
+#screen-puzzle-l3.active {
+  display: flex !important;
+  z-index: 100;
+}
+
+.l3-emojis {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 2.2rem;
+  z-index: 10;
+}
+
+.emoji-drop {
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+  line-height: 1;
+}
+
+.emoji-choco {
+  transform: rotate(-15deg);
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+  margin-left: -5px;
+  line-height: 1;
+}
+
+.l3-grey-container {
+  background-color: #2b2b2b; /* Contenedor gris oscuro */
+  width: 90%;
+  height: 85%;
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+  position: relative;
+  display: flex;
+  margin-bottom: 25px;
+  line-height: 1.3;
+  font-weight: 500;
+}
+
+.book-text-info p {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: #444;
+  font-weight: 400;
+  font-family: 'Outfit', sans-serif;
+}
+
+.highlight-yellow {
+  background-color: #FFEB3B;
+  padding: 0 4px;
+  border-radius: 3px;
+  font-weight: bold;
+  color: #000;
+}
+
+.close-modal-btn {
+  position: absolute;
+  top: -15px;
+  right: -15px;
+  width: 45px;
+  height: 45px;
+  background: #111;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  font-size: 1.8rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+  transition: transform 0.2s, background 0.2s;
+}
+
+.close-modal-btn:hover {
+  transform: scale(1.1);
+  background: #333;
+}
+
+/* Responsivo para el modal */
+@media (max-width: 768px) {
+  .book-info-content {
+    flex-direction: column;
+    text-align: center;
+  }
+  .book-info-right {
+    text-align: center;
+  }
+  .author-img {
+    width: 200px;
+    height: 200px;
+  }
+}
+
+/* ========================================= */
+/* PUZZLE SECUENCIAL LIBRO 2                 */
+/* ========================================= */
+
+.seq-hidden {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.seq-bubble {
+  transition: opacity 0.5s ease, transform 0.3s ease !important;
+}
+
+.seq-bubble:hover {
+  transform: scale(1.05);
+  z-index: 9999 !important; /* Eleva la burbuja y su tooltip por encima de las demás */
+}
+
+.bubble-tooltip {
+  position: absolute;
+  top: 110%; /* Debajo de la burbuja */
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #fff;
+  color: #000;
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-family: var(--font-main);
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+  z-index: 1000;
+}
+
+/* Triángulo del tooltip */
+.bubble-tooltip::after {
+  content: '';
+  position: absolute;
+  bottom: 100%; /* Arriba del tooltip */
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 8px;
+  border-style: solid;
+  border-color: transparent transparent #fff transparent;
+}
+
+.seq-bubble:hover .bubble-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(5px);
+}
+
+/* Excepciones para burbujas que están muy abajo en la pantalla (azul y rosa) */
+.seq-bubble[data-bubble-seq="2"] .bubble-tooltip,
+.seq-bubble[data-bubble-seq="4"] .bubble-tooltip {
+  top: auto;
+  bottom: 110%;
+}
+
+.seq-bubble[data-bubble-seq="2"] .bubble-tooltip::after,
+.seq-bubble[data-bubble-seq="4"] .bubble-tooltip::after {
+  top: 100%;
+  bottom: auto;
+  border-width: 8px;
+  border-color: #fff transparent transparent transparent;
+}
+
+.seq-bubble[data-bubble-seq="2"]:hover .bubble-tooltip,
+.seq-bubble[data-bubble-seq="4"]:hover .bubble-tooltip {
+  transform: translateX(-50%) translateY(-5px);
+}
+
+/* Animación de entrada para las burbujas desbloqueadas */
+@keyframes pop-in {
+  0% { opacity: 0; transform: scale(0.5); }
+  70% { transform: scale(1.1); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.seq-bubble.unlocked {
+  animation: pop-in 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+/* ========================================= */
+/* PANTALLA EXCLUSIVA: LIBRO 3               */
+/* ========================================= */
+.puzzle-l3-style {
+  background-color: #8c5d41 !important; /* Escenario marrón */
+  display: flex !important;
+  justify-content: center;
+  align-items: center;
+}
+
+#screen-puzzle-l3 {
+  display: none !important; /* Oculto por defecto usando rules directos */
+}
+
+#screen-puzzle-l3.active {
+  display: flex !important;
+  z-index: 100;
+}
+
+.l3-emojis {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 2.2rem;
+  z-index: 10;
+}
+
+.emoji-drop {
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+  line-height: 1;
+}
+
+.emoji-choco {
+  transform: rotate(-15deg);
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+  margin-left: -5px;
+  line-height: 1;
+}
+
+.l3-grey-container {
+  background-color: #2b2b2b; /* Contenedor gris oscuro */
+  width: 90%;
+  height: 85%;
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px;
+  overflow: hidden; /* Mantiene la luz y las palabras dentro */
+}
+
+.l3-title {
+  color: #f4ebd0;
+  font-family: 'Lora', 'Source Sans Pro', serif;
+  font-size: 2.2rem;
+  font-weight: normal;
+  margin-top: 10px;
+  letter-spacing: 1px;
+  z-index: 10;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+}
+
+/* La bola de luz que sigue el raton */
+.l3-flashlight-ball {
+  position: absolute;
+  width: 190px; 
+  height: 190px;
+  border-radius: 50%;
+  /* Blanco más intenso en centro difuminandose al gris del fondo */
+  background: radial-gradient(circle, #ffffff 0%, rgba(255,255,255,0.85) 30%, transparent 70%);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  top: -999px; left: -999px; /* Oculto al inicio */
+  z-index: 2; /* Por debajo de las palabras y el titulo */
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+/* Capa de palabras */
+.l3-words-layer {
+  position: absolute;
+  top: 0; left: 0; 
+  width: 100%; height: 100%;
+  z-index: 5; /* Por encima de la luz */
+}
+
+/* Las palabras escondidas */
+.l3-word {
+  position: absolute;
+  font-family: 'Lora', "Source Sans Pro", serif;
+  font-size: 1.3rem; 
+  font-weight: 600;
+  color: #2b2b2b; /* Mismo color del fondo - totalmente invisible sin luz */
+  text-shadow: none; /* Quitamos la sombra para invisibilidad total */
+  cursor: pointer;
+  transition: transform 0.2s, color 0.15s;
+  user-select: none;
+  text-align: center;
+  white-space: normal;
+  max-width: 140px;
+  line-height: 1.1;
+  transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
+}
+
+.l3-word:hover {
+  color: #111; /* Resalta en gris muy oscuro/casi negro */
+  transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) scale(1.15);
+  text-shadow: 0 0 15px rgba(255,255,255,0.8);
+}
+
+/* Animacion temblor para respuesta incorrecta */
+@keyframes shake-word {
+  0% { transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) translateX(0); }
+  25% { transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) translateX(-6px); }
+  50% { transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) translateX(6px); }
+  75% { transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) translateX(-6px); }
+  100% { transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) translateX(0); }
+}
+
+.shake-anim {
+  animation: shake-word 0.3s ease-in-out;
+  color: #e74c3c !important; /* Rojo momentaneo */
+}
+
+/* ========================================= */
+/* MODAL ERROR LIBRO 3                       */
+/* ========================================= */
+.modal-inside-grey {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(34, 34, 34, 0.98); 
+  border-radius: 12px;
+  display: none;
+  z-index: 20;
+}
+
+.modal-inside-grey.active {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+}
+
+.l3-hint-text {
+  position: absolute;
+  top: 30px;
+  right: 40px;
+  color: #FFEB3B; /* Amarillo brillante y llamativo */
+  text-shadow: 0 0 15px rgba(255, 235, 59, 0.5);
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 500;
+  pointer-events: none;
+  z-index: 10;
+  animation: flash-text 2s infinite ease-in-out;
+  transition: opacity 1.5s;
+}
+
+@keyframes flash-text {
+  0%, 100% { opacity: 0.8; }
+  50% { opacity: 0.2; }
+}
+
+.error-l3-content {
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.error-l3-title {
+  color: #f4ebd0; 
+  font-family: 'Lora', "Source Sans Pro", serif;
+  font-size: 6rem;
+  font-weight: 700;
+  margin-bottom: 0;
+  letter-spacing: 2px;
+}
+
+.error-l3-sub {
+  color: #f4ebd0;
+  font-family: 'Lora', "Source Sans Pro", serif;
+  font-size: 2rem;
+  margin-top: 10px;
+  margin-bottom: 40px;
+}
+
+.btn-retry-orange {
+  background-color: #f39c12; 
+  border: none;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+  transition: transform 0.2s, background-color 0.2s;
+}
+
+.btn-retry-orange:hover {
+  transform: scale(1.1);
+  background-color: #d68910;
+}
+
+.btn-retry-orange svg {
+  width: 45px;
+  height: 45px;
+}
