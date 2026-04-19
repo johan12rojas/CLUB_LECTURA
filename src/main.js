@@ -1,5 +1,6 @@
 import { getRanking, saveScore, deleteScore, clearAllScores } from './storage.js';
 import { initGame, startGameTimer, stopGameTimer } from './game.js';
+import { audioManager } from './audioManager.js';
 
 // --- ELEMENTOS DEL DOM ---
 const screens = {
@@ -106,14 +107,37 @@ function showScreen(screenKey) {
 showScreen('start');
 renderLeaderboard();
 
+// --- SONIDOS GLOBALES ---
+document.addEventListener('click', () => {
+  audioManager.playAmbient(); // Intenta iniciar el ambiente en la primera interacción global
+}, { once: true });
+
+document.addEventListener('click', (e) => {
+  // Reproducir sonido si se clickea un botón o un elemento interactivo
+  if (
+    e.target.closest('button') || 
+    e.target.closest('.interactive-envelope') || 
+    e.target.closest('.book-item') || 
+    e.target.closest('.sliding-card-wrapper') ||
+    e.target.closest('.clickable-puzzle-trigger') ||
+    e.target.closest('.letter-scrap') ||
+    e.target.closest('.pista-image') ||
+    e.target.closest('.close-modal-btn')
+  ) {
+    audioManager.playClick();
+  }
+});
+
 // --- EVENTOS PANTALLA INICIO ---
 btnShowRegister.addEventListener('click', () => {
+  audioManager.playAmbient(); // Iniciar música desde el primer click
   inputPlayerName.value = "";
   btnStartGame.disabled = true;
   modalRegister.classList.add('active'); // Muestra la ventana emergente
 });
 
 btnShowStats.addEventListener('click', () => {
+  audioManager.playAmbient(); // Iniciar música también si van a ver estadísticas
   renderLeaderboard();
   showScreen('stats');
 });
@@ -132,6 +156,10 @@ btnStartGame.addEventListener('click', () => {
   currentPlayerName = inputPlayerName.value.trim();
   if (currentPlayerName) {
     modalRegister.classList.remove('active'); // Cierra emergente
+    
+    // Aseguramos que suene si por alguna razón no empezó antes
+    audioManager.playAmbient();
+
     initGame([timerEl, timerBooksEl, timerPuzzleEl, timerPuzzleL2El, timerPuzzleL3El, timerPuzzleL4El]);
     startGameTimer();
     showScreen('game');
@@ -324,11 +352,13 @@ btnConfirmCodeL1.addEventListener('click', () => {
     if(modalKeypadL1) modalKeypadL1.classList.remove('active');
     triggerWinSequenceL1();
   } else {
+    audioManager.playError();
     alert("Código incorrecto. Sigue buscando...");
   }
 });
 
 function triggerWinSequenceL1() {
+  audioManager.playWin();
   showScreen('winL1');
   // Aquí se podrían añadir sonidos o efectos adicionales
 }
@@ -755,13 +785,16 @@ if (btnSubmitPasswordL2) {
     const password = inputPasswordL2.value.trim();
     
     if (password === '') {
+      audioManager.playError();
       errorPasswordL2.textContent = "La contraseña no puede estar vacía";
       errorPasswordL2.style.opacity = '1';
     } else if (password === 'NADA') {
       // ¡Contraseña Correcta!
+      audioManager.playWin();
       modalPasswordL2.classList.remove('active');
       showScreen('winL2');
     } else {
+      audioManager.playError();
       errorPasswordL2.textContent = "Contraseña incorrecta";
       errorPasswordL2.style.opacity = '1';
     }
@@ -915,8 +948,10 @@ window.initFlashlightPuzzleL3 = function() {
 
     span.addEventListener('click', () => {
       if (isCorrect) {
+        audioManager.playWin();
         showScreen('winL3');
       } else {
+        audioManager.playError();
         const modalErrorL3 = document.getElementById('modal-error-l3');
         if (modalErrorL3) modalErrorL3.classList.add('active');
       }
@@ -1084,9 +1119,11 @@ function checkCodeL4() {
   if (!inputCodeL4) return;
   const val = inputCodeL4.value.trim();
   if (val === '156') {
+    audioManager.playWin();
     if (modalKeypadL4) modalKeypadL4.classList.remove('active');
     showScreen('winL4');
   } else {
+    audioManager.playError();
     if (errorCodeL4) {
       errorCodeL4.textContent = 'Código incorrecto';
       errorCodeL4.style.opacity = '1';
@@ -1173,9 +1210,11 @@ function checkCodeL5() {
   if (!inputCodeL5) return;
   const val = inputCodeL5.value.trim();
   if (val === 'ESPIRITUS') {
+    audioManager.playWin();
     if (modalKeypadL5) modalKeypadL5.classList.remove('active');
     showScreen('winL5');
   } else {
+    audioManager.playError();
     if (errorCodeL5) {
       errorCodeL5.textContent = 'Código incorrecto';
       errorCodeL5.style.opacity = '1';
