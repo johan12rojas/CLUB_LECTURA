@@ -1,9 +1,10 @@
-import { getRanking, saveScore } from './storage.js';
+import { getRanking, saveScore, deleteScore, clearAllScores } from './storage.js';
 import { initGame, startGameTimer, stopGameTimer } from './game.js';
 
 // --- ELEMENTOS DEL DOM ---
 const screens = {
   start: document.getElementById('screen-start'),
+
   game: document.getElementById('screen-game'),
   narrative: document.getElementById('screen-narrative'),
   cardDetail: document.getElementById('screen-card-detail'),
@@ -15,7 +16,11 @@ const screens = {
   winL2: document.getElementById('screen-win-l2'),
   bookPuzzleL2: document.getElementById('screen-puzzle-l2'),
   bookPuzzleL3: document.getElementById('screen-puzzle-l3'),
-  winL3: document.getElementById('screen-win-l3')
+  winL3: document.getElementById('screen-win-l3'),
+  bookPuzzleL4: document.getElementById('screen-puzzle-l4'),
+  winL4: document.getElementById('screen-win-l4'),
+  winL5: document.getElementById('screen-win-l5'),
+  gameOver: document.getElementById('screen-game-over')
 };
 
 const modalRegister = document.getElementById('modal-register');
@@ -36,6 +41,7 @@ const timerBooksEl = document.getElementById('timer-books');
 const timerPuzzleEl = document.getElementById('timer-puzzle');
 const timerPuzzleL2El = document.getElementById('timer-puzzle-l2');
 const timerPuzzleL3El = document.getElementById('timer-puzzle-l3');
+const timerPuzzleL4El = document.getElementById('timer-puzzle-l4');
 const bookTarget = document.getElementById('book-target');
 const btnArrowScene = document.getElementById('btn-arrow-scene');
 
@@ -83,8 +89,10 @@ const btnBackToLibrary = document.getElementById('btn-back-to-library');
 
 let currentPlayerName = "";
 let isBook1Completed = false;
-let isBook2Completed = false; // Estado del progreso Libro 2
-let isBook3Completed = false; // Estado del progreso Libro 3
+let isBook2Completed = false;
+let isBook3Completed = false;
+let isBook4Completed = false;
+let isBook5Completed = false;
 
 // --- NAVEGACIÓN ---
 function showScreen(screenKey) {
@@ -124,7 +132,7 @@ btnStartGame.addEventListener('click', () => {
   currentPlayerName = inputPlayerName.value.trim();
   if (currentPlayerName) {
     modalRegister.classList.remove('active'); // Cierra emergente
-    initGame([timerEl, timerBooksEl, timerPuzzleEl, timerPuzzleL2El, timerPuzzleL3El]);
+    initGame([timerEl, timerBooksEl, timerPuzzleEl, timerPuzzleL2El, timerPuzzleL3El, timerPuzzleL4El]);
     startGameTimer();
     showScreen('game');
   }
@@ -138,6 +146,33 @@ btnArrowScene.addEventListener('click', () => {
   slidingCard.classList.remove('slide-in', 'glow-active');
   speechBubble.classList.remove('show-bubble');
   
+  // Hacemos el efecto de máquina de escribir en el panel de texto
+  const p1 = document.getElementById('narrative-p1');
+  const p2 = document.getElementById('narrative-p2');
+  const p3 = document.getElementById('narrative-p3');
+  
+  const p1Text = "Estás trabajando en el Club de Lectura de UNISIMON. Hoy es un día especial, pues han llegado libros misteriosos para todos los miembros, pero algo raro ocurre.";
+  const p2Text = "Al abrir la biblioteca, de repente, una carta deslizada por debajo de la puerta cae a tus pies.";
+  const p3Text = "¿Qué contiene esta carta? ¿Es una pista para un nuevo desafío literario?";
+  
+  if (p1 && p2 && p3) {
+    p1.textContent = ''; p2.textContent = ''; p3.textContent = '';
+    
+    async function typeWriter(el, text, speed) {
+      for (let i = 0; i < text.length; i++) {
+        el.textContent += text.charAt(i);
+        await new Promise(r => setTimeout(r, speed));
+      }
+    }
+    
+    // Lo lanzamos ligero de forma aislada
+    setTimeout(async () => {
+      await typeWriter(p1, p1Text, 15);
+      await typeWriter(p2, p2Text, 15);
+      await typeWriter(p3, p3Text, 15);
+    }, 100);
+  }
+
   // Reseteamos la carta de la siguiente vista también por si se vuelve a jugar
   interactiveEnvelope.src = "./IMG/carta2.png";
   interactiveEnvelope.classList.remove('opened');
@@ -198,10 +233,26 @@ interactiveEnvelope.addEventListener('click', () => {
 });
 
 // Avanzar hacia la Galería de los 5 libros
+let booksEntered = false;
+
 btnBackToLibrary.addEventListener('click', () => {
   showScreen('books');
   if(letterOverlay) {
     letterOverlay.classList.remove('show-overlay'); // esconderlo pa la próxima
+  }
+  
+  if (!booksEntered) {
+    booksEntered = true;
+    const books = document.querySelectorAll('.book-item');
+    books.forEach((b, idx) => {
+      // Evita sobreescribir estilos si no es necesario, pero fuerzales popIn
+      b.style.opacity = '0';
+      b.style.animation = `popInBook 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards ${idx * 0.15}s`;
+      setTimeout(() => {
+        b.style.opacity = '';
+        b.style.animation = '';
+      }, 1000 + (idx * 150));
+    });
   }
 });
 
@@ -460,7 +511,7 @@ function renderWordSearchL1() {
     ['A', 'L', 'S', 'O', 'L', 'K', 'S', 'M', 'O', 'D', 'K'],
     ['D', 'I', 'N', 'O', 'P', 'A', 'R', 'E', 'J', 'A', 'S'],
     ['B', 'C', 'U', 'F', 'G', 'B', 'C', 'U', 'F', 'D', 'B'],
-    ['F', 'A', 'M', 'I', 'L', 'I', 'A', 'S', 'U', 'O', 'V'],
+    ['F', 'A', 'M', 'I', 'L', 'I', 'A', 'S', 'S', 'U', 'O', 'V'],
     ['Q', 'U', 'S', 'F', 'I', 'Q', 'U', 'S', 'F', 'I', 'Q']
   ];
 
@@ -541,18 +592,95 @@ function renderLeaderboard() {
   leaderboardBody.innerHTML = "";
   
   if (ranking.length === 0) {
-    leaderboardBody.innerHTML = `<tr><td colspan="3" style="text-align:center;">No hay registros aún. ¡Sé el primero!</td></tr>`;
+    leaderboardBody.innerHTML = `<tr><td colspan="3" style="text-align:center; padding: 2rem; color: #a9a9a9;">Los archivos están vacíos... ¡Sé el primero en hacer historia!</td></tr>`;
     return;
   }
 
   ranking.forEach((score, index) => {
     const tr = document.createElement('tr');
+    tr.classList.add('premium-row');
+    if (index === 0) tr.classList.add('rank-1');
+    else if (index === 1) tr.classList.add('rank-2');
+    else if (index === 2) tr.classList.add('rank-3');
+    
+    let positionText = `#${index + 1}`;
+    if (index === 0) positionText = '🥇 1º';
+    if (index === 1) positionText = '🥈 2º';
+    if (index === 2) positionText = '🥉 3º';
+
     tr.innerHTML = `
-      <td>#${index + 1}</td>
-      <td>${score.name}</td>
-      <td>${score.formattedTime}</td>
+      <td style="text-align: left;">${positionText}</td>
+      <td style="text-align: left; font-weight: bold; letter-spacing: 1px;">${score.name}</td>
+      <td style="text-align: left; font-family: 'Courier New', monospace;">${score.formattedTime}</td>
     `;
     leaderboardBody.appendChild(tr);
+  });
+}
+
+// --- LÓGICA OPCIONES ADMINISTRADOR OCULTO ---
+const btnAdminHidden = document.getElementById('btn-admin-hidden');
+const modalAdmin = document.getElementById('modal-admin');
+const adminBody = document.getElementById('admin-body');
+const btnAdminClose = document.getElementById('btn-admin-close');
+const btnAdminClearAll = document.getElementById('btn-admin-clear-all');
+
+if (btnAdminHidden) {
+  btnAdminHidden.addEventListener('click', () => {
+    renderAdminTable();
+    modalAdmin.classList.add('active');
+  });
+}
+
+if (btnAdminClose) {
+  btnAdminClose.addEventListener('click', () => {
+    modalAdmin.classList.remove('active');
+  });
+}
+
+if (btnAdminClearAll) {
+  btnAdminClearAll.addEventListener('click', () => {
+    if (confirm('¿Estás seguro de que deseas eliminar TODOS los expedientes? Esto no se puede deshacer.')) {
+      clearAllScores();
+      renderAdminTable();
+      renderLeaderboard(); 
+    }
+  });
+}
+
+function renderAdminTable() {
+  const ranking = getRanking();
+  adminBody.innerHTML = '';
+  
+  if (ranking.length === 0) {
+    adminBody.innerHTML = `<tr><td colspan="3" style="text-align:center; padding: 1.5rem; color: #a9a9a9;">Directorio vacío.</td></tr>`;
+    return;
+  }
+  
+  ranking.forEach((score) => {
+    const tr = document.createElement('tr');
+    tr.style.borderBottom = "1px solid rgba(212,175,55,0.2)";
+    tr.innerHTML = `
+      <td style="padding: 1rem; color: #fff; font-family: 'Outfit', sans-serif;">${score.name}</td>
+      <td style="padding: 1rem; color: #fff; font-family: 'Courier New', monospace;">${score.formattedTime}</td>
+      <td style="padding: 1rem; text-align: center;">
+        <button class="btn-delete-record" data-id="${score.id}" style="background-color: rgba(255, 68, 68, 0.8); color: white; border: none; border-radius: 4px; padding: 6px 12px; cursor: pointer; transition: transform 0.2s;">
+          Eliminar
+        </button>
+      </td>
+    `;
+    adminBody.appendChild(tr);
+  });
+  
+  const deleteBtns = document.querySelectorAll('.btn-delete-record');
+  deleteBtns.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const id = parseInt(e.target.getAttribute('data-id'));
+      if (confirm('¿Eliminar este expediente específico?')) {
+        deleteScore(id);
+        renderAdminTable();
+        renderLeaderboard(); 
+      }
+    });
   });
 }
 
@@ -854,5 +982,274 @@ if (btnWinStartL3) {
     }
     
     showScreen('books');
+  });
+}
+
+// ============================================
+// LIBRO 4: RAYUELA - MOVER EN SITIO
+// ============================================
+
+function makeL4Draggable(el) {
+  let active = false, ox = 0, oy = 0;
+
+  const onDown = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (active) return;
+
+    const screen = document.getElementById('screen-puzzle-l4');
+    if (!screen) return;
+    const sRect = screen.getBoundingClientRect();
+    const eRect = el.getBoundingClientRect();
+
+    ox = e.clientX - eRect.left;
+    oy = e.clientY - eRect.top;
+
+    // Primera vez: sacar del contenedor grid y poner absolute en el section
+    if (el.closest('#l4-numbers-container')) {
+      el.style.position = 'absolute';
+      el.style.width    = eRect.width  + 'px';
+      el.style.height   = eRect.height + 'px';
+      el.style.left     = (eRect.left - sRect.left) + 'px';
+      el.style.top      = (eRect.top  - sRect.top)  + 'px';
+      el.style.zIndex   = '500';
+      el.style.margin   = '0';
+      screen.appendChild(el);
+    }
+
+    active = true;
+    el.setPointerCapture(e.pointerId);
+    el.style.zIndex = '600';
+  };
+
+  const onMove = (e) => {
+    if (!active) return;
+    e.preventDefault();
+    const sRect = document.getElementById('screen-puzzle-l4').getBoundingClientRect();
+    el.style.left = (e.clientX - sRect.left - ox) + 'px';
+    el.style.top  = (e.clientY - sRect.top  - oy) + 'px';
+  };
+
+  const onUp = (e) => {
+    if (!active) return;
+    active = false;
+    el.releasePointerCapture(e.pointerId);
+    el.style.zIndex = '500';
+  };
+
+  el.addEventListener('pointerdown', onDown);
+  el.addEventListener('pointermove', onMove);
+  el.addEventListener('pointerup',   onUp);
+}
+
+document.querySelectorAll('.l4-num').forEach(makeL4Draggable);
+
+// Botón X → volver al estante
+const btnClosePuzzleL4 = document.getElementById('btn-close-puzzle-l4');
+if (btnClosePuzzleL4) {
+  btnClosePuzzleL4.addEventListener('click', () => showScreen('books'));
+}
+
+// Abrir L4 al pulsar Libro 4
+const book4El = document.getElementById('book-4');
+if (book4El) {
+  book4El.addEventListener('click', () => showScreen('bookPuzzleL4'));
+}
+
+// Botón Llave → abrir modal de código
+const btnKeyL4 = document.getElementById('btn-key-l4');
+const modalKeypadL4 = document.getElementById('modal-keypad-l4');
+const btnCloseKeyL4 = document.getElementById('btn-close-key-l4');
+const inputCodeL4 = document.getElementById('input-code-l4');
+const btnConfirmCodeL4 = document.getElementById('btn-confirm-code-l4');
+const errorCodeL4 = document.getElementById('error-code-l4');
+
+if (btnKeyL4) {
+  btnKeyL4.addEventListener('click', () => {
+    if (modalKeypadL4) {
+      modalKeypadL4.classList.add('active');
+      if (inputCodeL4) { inputCodeL4.value = ''; inputCodeL4.focus(); }
+      if (errorCodeL4) errorCodeL4.style.opacity = '0';
+    }
+  });
+}
+
+if (btnCloseKeyL4) {
+  btnCloseKeyL4.addEventListener('click', () => {
+    if (modalKeypadL4) modalKeypadL4.classList.remove('active');
+  });
+}
+
+function checkCodeL4() {
+  if (!inputCodeL4) return;
+  const val = inputCodeL4.value.trim();
+  if (val === '156') {
+    if (modalKeypadL4) modalKeypadL4.classList.remove('active');
+    showScreen('winL4');
+  } else {
+    if (errorCodeL4) {
+      errorCodeL4.textContent = 'Código incorrecto';
+      errorCodeL4.style.opacity = '1';
+    }
+  }
+}
+
+if (btnConfirmCodeL4) btnConfirmCodeL4.addEventListener('click', checkCodeL4);
+if (inputCodeL4) {
+  inputCodeL4.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') checkCodeL4();
+  });
+}
+
+
+// Boton continuar en pantalla de victoria L4
+const btnWinStartL4 = document.getElementById('btn-win-start-l4');
+const modalBook4Info = document.getElementById('modal-book4-info');
+const btnCloseBook4Info = document.getElementById('btn-close-book4-info');
+
+if (btnWinStartL4) {
+  btnWinStartL4.addEventListener('click', () => {
+    isBook4Completed = true;
+
+    const book4ImgEl = document.getElementById('book-4');
+    if (book4ImgEl) {
+      book4ImgEl.src = './IMG/LL4.png';
+      book4ImgEl.classList.remove('active-book');
+
+      book4ImgEl.addEventListener('click', () => {
+        if (isBook4Completed && modalBook4Info) {
+          modalBook4Info.classList.add('active');
+        }
+      });
+    }
+
+    // Desbloquear Libro 5 (Libro Secreto)
+    const book5ImgEl = document.getElementById('book-5');
+    if (book5ImgEl) {
+      book5ImgEl.classList.remove('locked-book');
+      book5ImgEl.classList.add('active-book');
+
+      book5ImgEl.addEventListener('click', () => {
+        if (!isBook5Completed) {
+          const mKeyL5 = document.getElementById('modal-keypad-l5');
+          const iCodeL5 = document.getElementById('input-code-l5');
+          const eCodeL5 = document.getElementById('error-code-l5');
+          if (mKeyL5) {
+            mKeyL5.classList.add('active');
+            if (iCodeL5) { iCodeL5.value = ''; iCodeL5.focus(); }
+            if (eCodeL5) eCodeL5.style.opacity = '0';
+          }
+        }
+      });
+    }
+
+    showScreen('books');
+  });
+}
+
+if (btnCloseBook4Info) {
+  btnCloseBook4Info.addEventListener('click', () => {
+    if (modalBook4Info) modalBook4Info.classList.remove('active');
+  });
+}
+
+// ============================================
+// LIBRO 5: EL LIBRO SECRETO
+// ============================================
+
+const modalKeypadL5 = document.getElementById('modal-keypad-l5');
+const inputCodeL5 = document.getElementById('input-code-l5');
+const btnConfirmCodeL5 = document.getElementById('btn-confirm-code-l5');
+const errorCodeL5 = document.getElementById('error-code-l5');
+const btnCloseKeyL5 = document.getElementById('btn-close-key-l5');
+
+if (btnCloseKeyL5) {
+  btnCloseKeyL5.addEventListener('click', () => {
+    if (modalKeypadL5) modalKeypadL5.classList.remove('active');
+  });
+}
+
+function checkCodeL5() {
+  if (!inputCodeL5) return;
+  const val = inputCodeL5.value.trim();
+  if (val === 'ESPIRITUS') {
+    if (modalKeypadL5) modalKeypadL5.classList.remove('active');
+    showScreen('winL5');
+  } else {
+    if (errorCodeL5) {
+      errorCodeL5.textContent = 'Código incorrecto';
+      errorCodeL5.style.opacity = '1';
+    }
+  }
+}
+
+if (btnConfirmCodeL5) btnConfirmCodeL5.addEventListener('click', checkCodeL5);
+if (inputCodeL5) {
+  inputCodeL5.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') checkCodeL5();
+  });
+}
+
+const btnWinStartL5 = document.getElementById('btn-win-start-l5');
+if (btnWinStartL5) {
+  btnWinStartL5.addEventListener('click', () => {
+    isBook5Completed = true;
+    const book5ImgEl = document.getElementById('book-5');
+    if (book5ImgEl) {
+      book5ImgEl.src = './IMG/LL5.png';
+      book5ImgEl.classList.remove('active-book');
+    }
+    
+    // Finalizar juego
+    const result = stopGameTimer();
+    saveScore(currentPlayerName, result.timeInSeconds, result.formattedTime);
+    
+    const finalNameEl = document.getElementById('final-player-name');
+    if (finalNameEl) finalNameEl.textContent = currentPlayerName;
+    
+    const finalTimeEl = document.getElementById('final-time');
+    if (finalTimeEl) finalTimeEl.textContent = result.formattedTime;
+    
+    showScreen('gameOver');
+    shootFireworks();
+  });
+}
+
+function shootFireworks() {
+  const duration = 5 * 1000;
+  const animationEnd = Date.now() + duration;
+  const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 1000 };
+
+  function randomInRange(min, max) {
+    return Math.random() * (max - min) + min;
+  }
+
+  const interval = setInterval(function() {
+    const timeLeft = animationEnd - Date.now();
+
+    if (timeLeft <= 0) {
+      return clearInterval(interval);
+    }
+
+    const particleCount = 50 * (timeLeft / duration);
+    // desde la izquierda
+    if (window.confetti) {
+      window.confetti(Object.assign({}, defaults, { 
+        particleCount, 
+        origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } 
+      }));
+      // desde la derecha
+      window.confetti(Object.assign({}, defaults, { 
+        particleCount, 
+        origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } 
+      }));
+    }
+  }, 250);
+}
+
+const btnPlayAgain = document.getElementById('btn-play-again');
+if (btnPlayAgain) {
+  btnPlayAgain.addEventListener('click', () => {
+    window.location.reload();
   });
 }

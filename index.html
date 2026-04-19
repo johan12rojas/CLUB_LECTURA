@@ -8,7 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;700&family=Source+Sans+Pro:wght@400;600&family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./src/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 </head>
 
 <body>
@@ -21,16 +23,56 @@
         <button id="btn-show-stats" class="start-btn">Estadísticas</button>
       </div>
     </div>
+    <!-- Botón oculto para gestión de registros -->
+    <div id="btn-admin-hidden" style="position: absolute; top: 20px; right: 20px; opacity: 0.15; cursor: pointer; border-radius: 50%; padding: 10px; transition: opacity 0.3s; z-index: 50;" title="Gestión">
+      <svg viewBox="0 0 24 24" width="28" height="28" stroke="var(--gold-accent)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+      </svg>
+    </div>
   </section>
 
-  <!-- VENTANA EMERGENTE: Registro -->
+  <!-- Modal Registro de Investigador -->
   <div id="modal-register" class="modal">
-    <div class="glass-card flex-center column">
-      <h2>Registro de Investigador</h2>
-      <p>Introduce tu nombre para iniciar el contador.</p>
-      <input type="text" id="input-player-name" placeholder="Tu Nombre O Apodo..." autocomplete="off">
-      <button id="btn-start-game" class="btn primary-btn" disabled>Empezar la Aventura</button>
-      <button id="btn-back-from-register" class="btn text-btn">Cancelar</button>
+    <div class="stats-wrapper flex-center column" style="padding: 3rem 4rem; max-width: 600px;">
+      <div class="stats-header" style="margin-bottom: 2rem; width: 100%; text-align: center;">
+        <h2 style="font-family: 'Lora', serif; font-size: 2.8rem; color: #D4AF37; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 2px; text-shadow: 2px 2px 5px rgba(0,0,0,0.5);">Registro Oficial</h2>
+        <p style="color: #e0d8c0; font-size: 1.15rem; font-family: 'Outfit', sans-serif; border-bottom: 1px solid rgba(212, 175, 55, 0.3); padding-bottom: 1.5rem;">Introduce tu nombre para iniciar el contador en los archivos literarios.</p>
+      </div>
+      <input type="text" id="input-player-name" class="premium-input" placeholder="Tu Nombre O Apodo..." autocomplete="off">
+      <div class="btn-group flex-center" style="gap: 1.5rem; width: 100%; margin-top: 1.5rem;">
+        <button id="btn-back-from-register" class="btn secondary-btn" style="border-radius: 6px; width: 45%;">Cancelar</button>
+        <button id="btn-start-game" class="btn primary-btn" style="border-radius: 6px; width: 55%; font-size: 1.2rem;" disabled>Empezar Aventura</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Admin: Gestión de Registros -->
+  <div id="modal-admin" class="modal">
+    <div class="stats-wrapper flex-center column" style="padding: 2.5rem 3rem; max-width: 650px;">
+      <div class="stats-header" style="margin-bottom: 1.5rem; width: 100%; text-align: center;">
+        <h2 style="font-family: 'Lora', serif; font-size: 2.2rem; color: #D4AF37; margin-bottom: 0.5rem; text-transform: uppercase;">Directorio Oculto</h2>
+        <p style="color: #e0d8c0; font-size: 1rem; font-family: 'Outfit', sans-serif;">Gestión de expedientes de investigadores.</p>
+      </div>
+      
+      <div class="table-container" style="max-height: 320px; overflow-y: auto; width: 100%; border: 1px solid rgba(212,175,55,0.2); border-radius: 8px;">
+        <table style="width: 100%; border-collapse: collapse;">
+          <thead>
+            <tr>
+              <th style="padding: 0.8rem; border-bottom: 1px solid rgba(212,175,55,0.4); color: #D4AF37; text-align: left; font-family: 'Outfit', sans-serif;">Nombre</th>
+              <th style="padding: 0.8rem; border-bottom: 1px solid rgba(212,175,55,0.4); color: #D4AF37; text-align: left; font-family: 'Outfit', sans-serif;">Tiempo</th>
+              <th style="padding: 0.8rem; border-bottom: 1px solid rgba(212,175,55,0.4); color: #D4AF37; text-align: center; font-family: 'Outfit', sans-serif;">Acción</th>
+            </tr>
+          </thead>
+          <tbody id="admin-body">
+            <!-- Renderizado dinámico de admin -->
+          </tbody>
+        </table>
+      </div>
+
+      <div class="btn-group flex-center" style="gap: 15px; width: 100%; margin-top: 2rem;">
+        <button id="btn-admin-close" class="btn secondary-btn" style="border-radius: 4px; padding: 0.8rem 1.5rem;">Cerrar</button>
+        <button id="btn-admin-clear-all" class="btn" style="background-color: rgba(139, 0, 0, 0.8); color: white; border: 1px solid #ff4444; border-radius: 4px; cursor: pointer; padding: 0.8rem 1.5rem; font-weight: bold; transition: background 0.3s;">Eliminar Todos</button>
+      </div>
     </div>
   </div>
 
@@ -69,10 +111,9 @@
     <div class="narrative-content">
       <!-- Panel de texto derecho -->
       <div class="text-panel glass-card">
-        <p>Estás trabajando en el Club de Lectura de UNISIMON. Hoy es un día especial, pues han llegado libros
-          misteriosos para todos los miembros, pero algo raro ocurre.</p>
-        <p>Al abrir la biblioteca, de repente, una carta deslizada por debajo de la puerta cae a tus pies.</p>
-        <p>¿Qué contiene esta carta? ¿Es una pista para un nuevo desafío literario?</p>
+        <p id="narrative-p1"></p>
+        <p id="narrative-p2"></p>
+        <p id="narrative-p3"></p>
       </div>
 
       <!-- Carta que se deslizará con Tooltip -->
@@ -128,20 +169,21 @@
   </section>
 
   <!-- PANTALLA 7: Estadísticas -->
-  <section id="screen-stats" class="screen">
+  <section id="screen-stats" class="screen" style="background-image: url('./IMG/fondo.png');">
+    <div class="stats-dark-overlay"></div>
     <div class="stats-wrapper">
-      <div class="stats-header">
-        <span class="stats-icon">🏆</span>
-        <h2>Salón de la Fama</h2>
-        <p>Los investigadores más rápidos del Club de Lectura</p>
+      <div class="stats-header" style="margin-bottom: 2rem; text-align: center;">
+        <span class="stats-icon" style="font-size: 3rem; display: block; margin-bottom: 0.5rem;">🏆</span>
+        <h2 style="font-family: 'Lora', serif; font-size: 3rem; color: #D4AF37; text-transform: uppercase; letter-spacing: 3px; margin-bottom: 0.5rem; text-shadow: 2px 2px 4px rgba(0,0,0,0.6);">Salón de la Fama</h2>
+        <p style="color: #e0d8c0; font-family: 'Outfit', sans-serif; font-size: 1.2rem; border-bottom: 1px solid rgba(212, 175, 55, 0.3); padding-bottom: 1.5rem;">Los investigadores más rápidos del Club de Lectura</p>
       </div>
-      <div class="table-container">
-        <table id="leaderboard-table">
+      <div class="table-container" style="max-height: 480px; overflow-y: auto; padding-right: 10px;">
+        <table id="leaderboard-table" style="width: 100%; border-collapse: separate; border-spacing: 0 10px;">
           <thead>
             <tr>
-              <th>🧐 Posición</th>
-              <th>📛 Nombre</th>
-              <th>⏱️ Tiempo</th>
+              <th style="color: #D4AF37; font-family: 'Lora', serif; font-size: 1.15rem; text-transform: uppercase; letter-spacing: 2px; padding: 1rem; border-bottom: 1px solid rgba(212,175,55,0.4); text-align: left;">Top</th>
+              <th style="color: #D4AF37; font-family: 'Lora', serif; font-size: 1.15rem; text-transform: uppercase; letter-spacing: 2px; padding: 1rem; border-bottom: 1px solid rgba(212,175,55,0.4); text-align: left;">Nombre</th>
+              <th style="color: #D4AF37; font-family: 'Lora', serif; font-size: 1.15rem; text-transform: uppercase; letter-spacing: 2px; padding: 1rem; border-bottom: 1px solid rgba(212,175,55,0.4); text-align: left;">Tiempo</th>
             </tr>
           </thead>
           <tbody id="leaderboard-body">
@@ -149,7 +191,9 @@
           </tbody>
         </table>
       </div>
-      <button id="btn-back-from-stats" class="btn primary-btn">Volver al Inicio</button>
+      <div style="text-align: center; margin-top: 2rem;">
+        <button id="btn-back-from-stats" class="btn primary-btn" style="border-radius: 6px; padding: 1.2rem 3rem; font-size: 1.3rem;">Volver al Inicio</button>
+      </div>
     </div>
   </section>
 
@@ -639,7 +683,95 @@
     </div>
   </section>
 
-  <!-- PANTALLA 11: Victoria Libro 3 -->
+  <!-- PANTALLA EXCLUSIVA: Libro 4 (Rayuela) -->
+  <section id="screen-puzzle-l4" class="screen" style="background-color: #916340; background-image: url('./IMG/e5.png'); background-size: 88%; background-position: center; background-repeat: no-repeat;">
+    <!-- Cronómetro centrado -->
+    <div class="top-bar" style="left: 50%; transform: translateX(-50%); z-index: 105;">
+      <span class="timer-display">Tiempo: <span id="timer-puzzle-l4">00:00:00</span></span>
+    </div>
+    <!-- Botón X -->
+    <button id="btn-close-puzzle-l4" class="close-modal-btn" style="position: absolute; top: 15px; right: 15px; z-index: 105;">&times;</button>
+    <!-- Botón Llave: esquina inf. derecha del papel de la nota -->
+    <button id="btn-key-l4" class="key-circle-btn-legacy" style="position: absolute; bottom: 8%; left: 36%; z-index: 105;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#5d4037" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.778-7.778zm0 0L15.5 7.5m0 0l3 3m-3-3l-2.5-2.5" />
+      </svg>
+    </button>
+
+    <!-- Banco de números arrastrables (sin fondo) -->
+    <div id="l4-numbers-container">
+      <div class="l4-num" data-val="1">1</div>
+      <div class="l4-num" data-val="2">2</div>
+      <div class="l4-num" data-val="3">3</div>
+      <div class="l4-num" data-val="4">4</div>
+      <div class="l4-num" data-val="5">5</div>
+      <div class="l4-num" data-val="6">6</div>
+      <div class="l4-num" data-val="7">7</div>
+      <div class="l4-num" data-val="8">8</div>
+      <div class="l4-num solo" data-val="9">9</div>
+      <div class="l4-num solo" data-val="10">10</div>
+    </div>
+
+    <!-- Modal contraseña L4 -->
+    <div id="modal-keypad-l4" class="puzzle-overlay-modal">
+      <div class="keypad-box">
+        <button id="btn-close-key-l4" class="close-btn-keypad">&times;</button>
+        <div class="key-status-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            <circle cx="12" cy="16" r="1.5" />
+          </svg>
+        </div>
+        <h2>Escribe tres números</h2>
+        <div class="keypad-input-row">
+          <input type="text" id="input-code-l4" placeholder="Introduce la contraseña" maxlength="3" autocomplete="off">
+          <button id="btn-confirm-code-l4">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18l6-6-6-6" />
+            </svg>
+          </button>
+        </div>
+        <p id="error-code-l4" style="color:#ffcccc; margin-top:12px; font-size:14px; opacity:0; transition:opacity 0.3s; text-align:center;">Código incorrecto</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANTALLA VICTORIA: Libro 4 -->
+  <section id="screen-win-l4" class="screen win-screen-style" style="background-image: url('./IMG/win.png');">
+    <div class="win-container">
+      <img src="./IMG/magic.png" alt="Magic" class="magic-anim" />
+      <div class="book-reveal-wrapper">
+        <img src="./IMG/rayuela.png" alt="Rayuela" class="book-revealed" />
+      </div>
+      <button id="btn-win-start-l4" class="win-start-btn">
+        <img src="./IMG/start.png" alt="Continuar" />
+      </button>
+    </div>
+  </section>
+
+  <!-- MODAL: Detalles del Libro 4 (Rayuela) -->
+  <div id="modal-book4-info" class="modal">
+    <div class="book-info-card glass-modal">
+      <button id="btn-close-book4-info" class="close-modal-btn">&times;</button>
+      <div class="book-info-content">
+        <div class="book-info-left">
+          <div class="author-image-container">
+            <img src="./IMG/julio.png" alt="Julio Cortázar" class="author-img" />
+          </div>
+        </div>
+        <div class="book-info-right">
+          <h2 class="book-title-info" style="font-size: 1.95rem; font-family: 'Outfit', sans-serif; font-weight: 800; margin-bottom: 5px; line-height: 1.1;">Rayuela</h2>
+          <h3 class="book-author-info" style="font-size: 1.2rem; font-family: 'Outfit', sans-serif; margin-bottom: 10px;">Julio Cortázar <br> 1963 (Argentina)</h3>
+          <div class="book-text-info" style="font-size: 1rem; line-height: 1.55; font-family: 'Outfit', sans-serif;">
+            <p>Esta obra es uno de los grandes experimen<span class="highlight-yellow">T</span>os narrativos del siglo XX. Se puede leer de varias formas: en orden lineal o siguiendo una secuencia propuesta por el autor. El protagonista, Horacio Oliveira, vive en París y Buenos Aires b<span class="highlight-yellow">U</span>scando el <span class="highlight-yellow">S</span>entido de la vida.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
   <section id="screen-win-l3" class="screen win-screen-style" style="background-image: url('./IMG/win.png');">
     <div class="win-container">
       <img src="./IMG/magic.png" alt="Magic" class="magic-anim" />
@@ -649,6 +781,76 @@
       <button id="btn-win-start-l3" class="win-start-btn">
         <img src="./IMG/start.png" alt="Continuar" />
       </button>
+    </div>
+  </section>
+
+  <!-- PANTALLA VICTORIA: Libro 5 (secreto) -->
+  <section id="screen-win-l5" class="screen win-screen-style" style="background-image: url('./IMG/win.png');">
+    <div class="win-container">
+      <img src="./IMG/magic.png" alt="Magic" class="magic-anim" />
+      <div class="book-reveal-wrapper">
+        <img src="./IMG/casalibro.png" alt="La Casa de los Espíritus" class="book-revealed" />
+      </div>
+      <button id="btn-win-start-l5" class="win-start-btn">
+        <img src="./IMG/start.png" alt="Continuar" />
+      </button>
+    </div>
+  </section>
+
+  <!-- Modal Teclado L5 -->
+  <div id="modal-keypad-l5" class="puzzle-overlay-modal">
+    <div class="keypad-box">
+      <button id="btn-close-key-l5" class="close-btn-keypad">&times;</button>
+      <div class="key-status-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          <circle cx="12" cy="16" r="1.5" />
+        </svg>
+      </div>
+      <h2>Escribe EN MAYÚSCULA y sin tildes</h2>
+      <div class="keypad-input-row" style="margin-top: 1rem;">
+        <input type="text" id="input-code-l5" placeholder="Introduce la contraseña">
+        <button id="btn-confirm-code-l5">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18l6-6-6-6" />
+          </svg>
+        </button>
+      </div>
+      <p id="error-code-l5" style="color: #ffcccc; opacity: 0; font-family: 'Outfit', sans-serif; font-weight: bold; margin-top: 1rem; text-align: center; font-size: 1.1rem; transition: opacity 0.3s;">Código incorrecto</p>
+    </div>
+  </div>
+
+  <!-- PANTALLA 12: JUEGO TERMINADO -->
+  <section id="screen-game-over" class="screen win-screen-style flex-center column" style="background-color: #916340;">
+    <div class="game-over-container" style="text-align: center; max-width: 900px; padding: 2rem; position: relative;">
+      <h1 style="font-family: 'Outfit', sans-serif; font-size: 4.5rem; color: #fbf0d9; margin-bottom: 2rem; text-shadow: 2px 2px 4px rgba(0,0,0,0.3);">¡ENHORABUENA!</h1>
+      <p style="font-family: 'Outfit', sans-serif; font-size: 1.3rem; color: #fbf0d9; line-height: 1.6; margin-bottom: 1.5rem; padding: 0 1rem;">
+        Has encontrado el último libro, <em>La casa de los espíritus</em>, de la escritora chilena Isabel Allende. ¡La biblioteca está completa! Si quieres, puedes quedarte aquí hojeando los libros:
+      </p>
+      
+      <p style="font-family: 'Outfit', sans-serif; font-size: 1.35rem; color: #fbf0d9; margin-bottom: 3rem;">
+        Felicidades <strong id="final-player-name" style="color:#f7b144;"></strong>, tardaste <strong id="final-time" style="color:#f7b144;"></strong>.
+      </p>
+      
+      <div class="final-books-shelf" style="display: flex; justify-content: center; gap: 15px; margin-bottom: 2rem; align-items: flex-end; height: 260px;">
+        <img src="./IMG/LL1.png" style="height: 220px; object-fit: contain; filter: drop-shadow(4px 4px 6px rgba(0,0,0,0.4)); transform-origin: bottom center; animation: float-img 3s ease-in-out infinite;">
+        <img src="https://img.genially.com/673a19f17f2a360015238652/09b56558-dc87-4290-a47c-43f9a3d943a9.png" style="height: 240px; object-fit: contain; filter: drop-shadow(4px 4px 6px rgba(0,0,0,0.4)); transform-origin: bottom center; animation: float-img 3s ease-in-out infinite 0.2s;">
+        <img src="./IMG/LL3.png" style="height: 230px; object-fit: contain; filter: drop-shadow(4px 4px 6px rgba(0,0,0,0.4)); transform-origin: bottom center; animation: float-img 3s ease-in-out infinite 0.4s;">
+        <img src="./IMG/LL4.png" style="height: 250px; object-fit: contain; filter: drop-shadow(4px 4px 6px rgba(0,0,0,0.4)); transform-origin: bottom center; animation: float-img 3s ease-in-out infinite 0.6s;">
+        <img src="./IMG/LL5.png" style="height: 240px; object-fit: contain; filter: drop-shadow(4px 4px 6px rgba(0,0,0,0.4)); transform-origin: bottom center; animation: float-img 3s ease-in-out infinite 0.8s;">
+      </div>
+
+      <div style="position: absolute; right: -80px; bottom: 0px; display: flex; flex-direction: column; align-items: center;">
+        <span style="font-family: 'Outfit', sans-serif; font-weight: bold; color: #fbf0d9; margin-bottom: 10px; font-size: 1.1rem; text-align: center; line-height: 1.1;">Volver<br>a jugar</span>
+        <button id="btn-play-again" style="background-color: #f7b144; border: none; border-radius: 50%; width: 60px; height: 60px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.4); transition: transform 0.2s;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="width: 28px; height: 28px;">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+        </button>
+      </div>
     </div>
   </section>
 

@@ -2,7 +2,7 @@
  * Gestiona el almacenamiento del ranking en localStorage
  */
 
-const STORAGE_KEY = 'escape_room_ranking';
+const STORAGE_KEY = 'escape_room_ranking_v2';
 
 export function getRanking() {
   const data = localStorage.getItem(STORAGE_KEY);
@@ -33,4 +33,14 @@ export function saveScore(name, timeInSeconds, formattedTime) {
   ranking.sort((a, b) => a.timeInSeconds - b.timeInSeconds);
   
   localStorage.setItem(STORAGE_KEY, JSON.stringify(ranking));
+}
+
+export function deleteScore(id) {
+  let ranking = getRanking();
+  ranking = ranking.filter(score => score.id !== id);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(ranking));
+}
+
+export function clearAllScores() {
+  localStorage.removeItem(STORAGE_KEY);
 }
