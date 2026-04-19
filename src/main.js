@@ -1053,7 +1053,14 @@ if (btnClosePuzzleL4) {
 // Abrir L4 al pulsar Libro 4
 const book4El = document.getElementById('book-4');
 if (book4El) {
-  book4El.addEventListener('click', () => showScreen('bookPuzzleL4'));
+  book4El.addEventListener('click', () => {
+    if (isBook4Completed) {
+      // Si ya se completó, mostrar información detallada
+      if (modalBook4Info) modalBook4Info.classList.add('active');
+    } else {
+      showScreen('bookPuzzleL4');
+    }
+  });
 }
 
 // Botón Llave → abrir modal de código
@@ -1115,12 +1122,6 @@ if (btnWinStartL4) {
     if (book4ImgEl) {
       book4ImgEl.src = './IMG/LL4.png';
       book4ImgEl.classList.remove('active-book');
-
-      book4ImgEl.addEventListener('click', () => {
-        if (isBook4Completed && modalBook4Info) {
-          modalBook4Info.classList.add('active');
-        }
-      });
     }
 
     // Desbloquear Libro 5 (Libro Secreto)
