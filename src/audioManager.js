@@ -10,7 +10,7 @@ class AudioManager {
     this.ambientMusic.loop = true;
     this.ambientMusic.volume = 0.8;
     this.clickSound.volume = 0.2;   // Subo un poco el volumen para pruebas
-    this.errorSound.volume = 0.6;
+    this.errorSound.volume = 0.4;
     this.winSound.volume = 0.7;
 
     this.isAmbientPlaying = false;
